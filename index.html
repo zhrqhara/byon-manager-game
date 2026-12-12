@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BYON 61kg • Kickstriking Manager (FM 3D Matchday Edition)</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap');
     body {
@@ -166,12 +167,18 @@
         <div class="lg:col-span-7 card-glass rounded-xl p-4 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 class="text-sm font-extrabold text-white">6-Week Fight Camp</h2>
-              <p class="text-[11px] text-slate-400">Weeks 1–5 are open training. Reach Week 6 and pass Official Weigh-In to unlock Fight Night.</p>
+              <h2 class="text-sm font-extrabold text-white">6-Week Fight Camp <span id="campWeekSessionBadge" class="ml-1.5 text-[10px] font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">Wk 1/6 • 2 Sessions</span></h2>
+              <p class="text-[11px] text-slate-400">2 training sessions/week (Weeks 1–5) with a +6 attr cap/camp for realistic OVR growth. Week 6 is Fight Week Taper &amp; Weigh-In.</p>
             </div>
-            <div class="text-right">
-              <span class="text-[10px] text-slate-400 block">Camp Fatigue</span>
-              <span id="campFatigueVal" class="text-sm font-extrabold mono text-amber-400">0%</span>
+            <div class="flex items-center gap-4 text-right">
+              <div>
+                <span class="text-[10px] text-slate-400 block">Camp Growth Cap</span>
+                <span id="campCapVal" class="text-sm font-extrabold mono text-sky-400">0 / 6</span>
+              </div>
+              <div>
+                <span class="text-[10px] text-slate-400 block">Camp Fatigue</span>
+                <span id="campFatigueVal" class="text-sm font-extrabold mono text-amber-400">0%</span>
+              </div>
             </div>
           </div>
 
@@ -180,33 +187,33 @@
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="campDrillsGrid">
-            <button type="button" data-drill="pads" class="drill-btn p-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-left space-y-1 transition">
-              <div class="flex justify-between items-center"><span class="font-bold text-xs text-white">🥊 Pad Work &amp; Sharpness</span><span class="text-[10px] text-sky-400 font-bold">+Tech</span></div>
-              <p class="text-[11px] text-slate-400">+Jab / Cross / Low Kick • +16% Fatigue • $800</p>
+            <button type="button" data-drill="pads" class="drill-btn p-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed border border-slate-700/80 text-left space-y-1 transition">
+              <div class="flex justify-between items-center"><span class="font-bold text-xs text-white">🥊 Pad Work &amp; Sharpness</span><span class="text-[10px] text-sky-400 font-bold">+1 Tech</span></div>
+              <p class="text-[11px] text-slate-400">Jab / Cross / Low Kick • +15% Fatigue • $800</p>
             </button>
-            <button type="button" data-drill="sparring" class="drill-btn p-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-left space-y-1 transition">
-              <div class="flex justify-between items-center"><span class="font-bold text-xs text-white">🔥 Hard Sparring</span><span class="text-[10px] text-orange-400 font-bold">+Power/IQ</span></div>
-              <p class="text-[11px] text-slate-400">+KO Power / Fight IQ / Guard • +26% Fatigue • $1,200</p>
+            <button type="button" data-drill="sparring" class="drill-btn p-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed border border-slate-700/80 text-left space-y-1 transition">
+              <div class="flex justify-between items-center"><span class="font-bold text-xs text-white">🔥 Hard Sparring</span><span class="text-[10px] text-orange-400 font-bold">+1 Power/Guard</span></div>
+              <p class="text-[11px] text-slate-400">KO Power / Guard / IQ • +24% Fatigue • $1,200</p>
             </button>
-            <button type="button" data-drill="conditioning" class="drill-btn p-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-left space-y-1 transition">
-              <div class="flex justify-between items-center"><span class="font-bold text-xs text-white">🏃 S&amp;C &amp; Shin Conditioning</span><span class="text-[10px] text-emerald-400 font-bold">+Phys</span></div>
-              <p class="text-[11px] text-slate-400">+Cardio / Leg Cond / Speed • +20% Fatigue • $900</p>
+            <button type="button" data-drill="conditioning" class="drill-btn p-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed border border-slate-700/80 text-left space-y-1 transition">
+              <div class="flex justify-between items-center"><span class="font-bold text-xs text-white">🏃 S&amp;C &amp; Shin Conditioning</span><span class="text-[10px] text-emerald-400 font-bold">+1 Phys</span></div>
+              <p class="text-[11px] text-slate-400">Cardio / Leg Cond / Speed • +18% Fatigue • $900</p>
             </button>
-            <button type="button" data-drill="film" class="drill-btn p-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-left space-y-1 transition">
-              <div class="flex justify-between items-center"><span class="font-bold text-xs text-white">🎥 Film Study &amp; Composure</span><span class="text-[10px] text-purple-400 font-bold">+Mental</span></div>
-              <p class="text-[11px] text-slate-400">+Fight IQ / Composure / +4 Morale • +8% Fatigue • $600</p>
+            <button type="button" data-drill="film" class="drill-btn p-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed border border-slate-700/80 text-left space-y-1 transition">
+              <div class="flex justify-between items-center"><span class="font-bold text-xs text-white">🎥 Film Study &amp; Composure</span><span class="text-[10px] text-purple-400 font-bold">+1 Mental</span></div>
+              <p class="text-[11px] text-slate-400">Fight IQ / Composure / +3 Morale • +8% Fatigue • $600</p>
             </button>
-            <button type="button" data-drill="recovery" class="drill-btn p-3 rounded-xl bg-emerald-950/30 hover:bg-emerald-950/50 border border-emerald-700/50 text-left flex items-center justify-between transition">
+            <button type="button" data-drill="recovery" class="drill-btn p-3 rounded-xl bg-emerald-950/30 hover:bg-emerald-950/50 disabled:opacity-40 disabled:cursor-not-allowed border border-emerald-700/50 text-left flex items-center justify-between transition">
               <div>
                 <div class="font-bold text-xs text-emerald-300">🧊 Recovery &amp; Physio</div>
-                <p class="text-[11px] text-slate-400">-35% Fatigue • +6 Morale</p>
+                <p class="text-[11px] text-slate-400">-30% Fatigue • +5 Morale (1 Session)</p>
               </div>
               <span class="text-xs font-bold text-emerald-400 mono">$400</span>
             </button>
-            <button type="button" data-drill="rest" class="drill-btn p-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-left flex items-center justify-between transition">
+            <button type="button" data-drill="rest" class="drill-btn p-3 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed border border-slate-700 text-left flex items-center justify-between transition">
               <div>
-                <div class="font-bold text-xs text-slate-200">📅 Light Taper Week (Free)</div>
-                <p class="text-[11px] text-slate-400">Advance 1 week • -18% Fatigue</p>
+                <div class="font-bold text-xs text-slate-200">📅 Light Taper Session (Free)</div>
+                <p class="text-[11px] text-slate-400">Uses 1 session • -18% Fatigue</p>
               </div>
               <span class="text-xs font-bold text-slate-400 mono">$0</span>
             </button>
@@ -339,8 +346,15 @@
             <span id="hudBlueName" class="text-sky-400">Blue Corner</span>
           </div>
 
-          <div class="relative rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
-            <canvas id="ringCanvas" width="760" height="360" class="w-full h-auto block"></canvas>
+          <div id="ringViewport" class="relative rounded-xl overflow-hidden border border-slate-800 bg-slate-950" style="height: 380px;">
+            <canvas id="ringCanvas" width="760" height="380" class="w-full h-full block"></canvas>
+            <div class="absolute top-2.5 left-2.5 z-10 flex flex-wrap items-center gap-1">
+              <button type="button" data-cam="broadcast" class="cam-btn px-2 py-0.5 rounded bg-amber-500 text-slate-950 text-[10px] font-extrabold shadow">Broadcast</button>
+              <button type="button" data-cam="ringside" class="cam-btn px-2 py-0.5 rounded bg-slate-900/85 hover:bg-slate-800 text-slate-200 border border-slate-700/80 text-[10px] font-bold">Ringside</button>
+              <button type="button" data-cam="action" class="cam-btn px-2 py-0.5 rounded bg-slate-900/85 hover:bg-slate-800 text-slate-200 border border-slate-700/80 text-[10px] font-bold">Action Cam</button>
+              <button type="button" data-cam="overhead" class="cam-btn px-2 py-0.5 rounded bg-slate-900/85 hover:bg-slate-800 text-slate-200 border border-slate-700/80 text-[10px] font-bold">Overhead</button>
+            </div>
+            <div id="arenaStrikeBadge" class="hidden absolute top-2.5 right-2.5 z-10 px-2.5 py-1 rounded-lg bg-slate-950/90 border border-amber-500/60 text-[11px] font-black tracking-wide text-amber-300 shadow-lg"></div>
             <!-- CORNER ADVICE OVERLAY -->
             <div id="cornerAdviceOverlay" class="hidden absolute inset-0 bg-slate-950/92 backdrop-blur-sm p-4 flex flex-col justify-center items-center text-center space-y-3">
               <div class="text-xs font-bold uppercase tracking-wider text-amber-400">Between-Round Corner Advice (<span id="cornerTimerText">15</span>s)</div>
@@ -747,6 +761,8 @@
         beltHolderId: null,
         budget: 45000,
         campWeek: 1,
+        campSessionsLeft: 2,
+        campStatGains: 0,
         fatigue: 0,
         campLogs: ['Season 1 Week 1: Welcome to BYON 61kg! Train through Week 6 and pass Weigh-In for Fight Night.'],
         weightCutStrategy: 'balanced',
@@ -800,6 +816,8 @@
 
     function ensureCareerProfileFields(st) {
       if (!st || !Array.isArray(st.fighters)) return;
+      if (typeof st.campSessionsLeft !== 'number') st.campSessionsLeft = st.campWeek >= 6 ? (st.weighInDone ? 0 : 1) : 2;
+      if (typeof st.campStatGains !== 'number') st.campStatGains = 0;
       st.fighters.forEach(initFighterProfileFields);
     }
 
@@ -907,34 +925,57 @@
       }
 
       const getRivalEntry = (a, b) => (a.rivals || []).find(r => r.opponentId === b.id);
+      const getRecentOpps = (f) => new Set((f.history || []).slice(0, 2).map(h => h.opponentId));
 
-      const pickOpponentFromPool = (fighter, pool) => {
+      const pickOpponentFromPool = (fighter, pool, preferMidTier = false) => {
         if (!pool.length) return null;
         const fRank = getFighterRank(fighter.id, st);
-        const scored = pool.map(cand => {
+        const fRecent = getRecentOpps(fighter);
+
+        // Filter out recent opponents (last 2 events) unless hot grudge (>= 65 heat) or no fresh options exist
+        const freshPool = pool.filter(cand => {
+          const rival = getRivalEntry(fighter, cand);
+          return !fRecent.has(cand.id) || (rival && rival.heat >= 65);
+        });
+        const activePool = freshPool.length ? freshPool : pool;
+
+        const scored = activePool.map(cand => {
           const cRank = getFighterRank(cand.id, st);
           const dist = Math.abs(fRank - cRank);
           const rival = getRivalEntry(fighter, cand);
           const isHotRivalry = rival && rival.heat >= 40;
-          const lastFight = fighter.history[0];
-          const recentRematchPenalty = (!isHotRivalry && lastFight && lastFight.opponentId === cand.id) ? 3.5 : 0;
-          const rivalryBonus = isHotRivalry ? (4.5 + rival.heat * 0.04) : 0;
-          const score = Math.max(0.2, 5 - dist * 0.7 - recentRematchPenalty + rivalryBonus) + Math.random() * 2.4;
+          const recordDiff = Math.abs((fighter.wins - fighter.losses) - (cand.wins - cand.losses));
+          const recentPenalty = fRecent.has(cand.id) ? 12 : 0;
+          const rivalryBonus = isHotRivalry ? (5.5 + rival.heat * 0.05) : 0;
+
+          // On Event 1 (Madness), avoid burning #1 vs #2 immediately; target ~2-4 rank gap
+          const rankTargetScore = preferMidTier
+            ? (5 - Math.abs(dist - 3) * 1.1)
+            : (5 - dist * 0.65 - recordDiff * 1.1);
+
+          const score = Math.max(0.1, rankTargetScore - recentPenalty + rivalryBonus) + Math.random() * 2.2;
           return { cand, score };
         }).sort((a, b) => b.score - a.score);
-        const topSlice = scored.slice(0, Math.min(2, scored.length));
+
+        const topSlice = scored.slice(0, Math.min(3, scored.length));
         return topSlice[Math.floor(Math.random() * topSlice.length)].cand;
       };
 
       let mainA = null, mainB = null, mainLabel = 'Main Event • Ranking Showcase', mainRounds = 3, isTitleBout = false;
       const champ = st.beltHolderId ? fitRanked.find(f => f.id === st.beltHolderId) : null;
-      const appealSorted = [...fitRanked].sort((a, b) => (getPromoterAppeal(b) + (3 - Math.min(3, getFighterRank(b.id, st))) * 8) - (getPromoterAppeal(a) + (3 - Math.min(3, getFighterRank(a.id, st))) * 8));
+      const isOpeningTour = (st.eventIndex === 1 && fitRanked.every(f => f.wins + f.losses + f.draws === 0));
+      const appealSorted = [...fitRanked].sort((a, b) => {
+        const aScore = (a.wins - a.losses) * 18 + getPromoterAppeal(a) + (4 - Math.min(4, getFighterRank(a.id, st))) * 6;
+        const bScore = (b.wins - b.losses) * 18 + getPromoterAppeal(b) + (4 - Math.min(4, getFighterRank(b.id, st))) * 6;
+        return bScore - aScore;
+      });
       const rank1 = appealSorted[0] || fitRanked[0] || null;
 
       if (champ) {
         mainA = champ;
         used.add(mainA.id);
-        mainB = pickOpponentFromPool(mainA, fitRanked.filter(f => !used.has(f.id)).slice(0, 3));
+        const contenders = fitRanked.filter(f => !used.has(f.id)).slice(0, Math.max(4, Math.ceil(fitRanked.length * 0.6)));
+        mainB = pickOpponentFromPool(mainA, contenders, false);
         if (mainB) used.add(mainB.id);
         mainLabel = 'MAIN EVENT • BYON 61kg Title Defense';
         mainRounds = 5;
@@ -942,7 +983,8 @@
       } else if (evMeta.type === 'SHOWBIZ' && fitRanked.length >= 2) {
         mainA = rank1;
         used.add(mainA.id);
-        mainB = pickOpponentFromPool(mainA, fitRanked.filter(f => !used.has(f.id)).slice(0, 3));
+        const contenders = fitRanked.filter(f => !used.has(f.id)).slice(0, Math.max(4, Math.ceil(fitRanked.length * 0.6)));
+        mainB = pickOpponentFromPool(mainA, contenders, false);
         if (mainB) used.add(mainB.id);
         mainLabel = 'MAIN EVENT • Vacant BYON 61kg Belt';
         mainRounds = 5;
@@ -950,9 +992,10 @@
       } else if (fitRanked.length >= 2) {
         mainA = rank1;
         used.add(mainA.id);
-        mainB = pickOpponentFromPool(mainA, fitRanked.filter(f => !used.has(f.id)).slice(0, 4));
+        const contenders = fitRanked.filter(f => !used.has(f.id)).slice(0, Math.max(5, Math.ceil(fitRanked.length * 0.75)));
+        mainB = pickOpponentFromPool(mainA, contenders, isOpeningTour);
         if (mainB) used.add(mainB.id);
-        mainLabel = 'MAIN EVENT • #1 Contender Headline';
+        mainLabel = isOpeningTour ? 'MAIN EVENT • Tour Opening Showcase' : 'MAIN EVENT • #1 Contender Headline';
         mainRounds = 3;
       }
 
@@ -974,7 +1017,7 @@
       const pool = [...remaining];
       while (pool.length >= 2) {
         const f1 = pool.shift();
-        const opp = pickOpponentFromPool(f1, pool);
+        const opp = pickOpponentFromPool(f1, pool, isOpeningTour);
         if (!opp) break;
         const idx = pool.findIndex(x => x.id === opp.id);
         if (idx !== -1) pool.splice(idx, 1);
@@ -1476,6 +1519,23 @@
     // =========================================================================
     function renderCamp() {
       const f = getActiveFighter();
+      if (typeof state.campSessionsLeft !== 'number') state.campSessionsLeft = state.campWeek >= 6 ? (state.weighInDone ? 0 : 1) : 2;
+      if (typeof state.campStatGains !== 'number') state.campStatGains = 0;
+      const wsBadge = document.getElementById('campWeekSessionBadge');
+      if (wsBadge) {
+        wsBadge.textContent = state.campWeek >= 6
+          ? (state.weighInDone ? 'Wk 6/6 • Fight Night Ready' : `Wk 6/6 • Fight Week (${state.campSessionsLeft} Taper)`)
+          : `Wk ${state.campWeek}/6 • ${state.campSessionsLeft}/2 Sessions`;
+      }
+      const capEl = document.getElementById('campCapVal');
+      if (capEl) capEl.textContent = `${state.campStatGains} / 6`;
+
+      document.querySelectorAll('.drill-btn').forEach(btn => {
+        const d = btn.dataset.drill;
+        const isHeavy = !['recovery', 'rest'].includes(d);
+        btn.disabled = state.weighInDone || state.campSessionsLeft <= 0 || (state.campWeek >= 6 && isHeavy);
+      });
+
       document.getElementById('campFatigueVal').textContent = `${state.fatigue}%`;
       const bar = document.getElementById('campFatigueBar');
       bar.style.width = `${state.fatigue}%`;
@@ -1544,61 +1604,105 @@
     };
 
     function runCampDrill(drill) {
-      if (state.campWeek >= 6 && state.weighInDone) { showToast('Weigh-In complete! Enter 3D Fight Night.'); return; }
+      if (state.weighInDone) { showToast('Weigh-In complete! Enter 3D Fight Night.'); return; }
+      if (typeof state.campSessionsLeft !== 'number') state.campSessionsLeft = state.campWeek >= 6 ? 1 : 2;
+      if (typeof state.campStatGains !== 'number') state.campStatGains = 0;
+
+      const isHeavy = !['recovery', 'rest'].includes(drill);
+      if (state.campWeek >= 6 && isHeavy) {
+        showToast('Fight Week (Wk 6): Heavy drills locked! Use Taper/Recovery or Official Weigh-In.');
+        return;
+      }
+      if (state.campSessionsLeft <= 0) {
+        showToast('No sessions left in Fight Week — complete Official Weigh-In!');
+        return;
+      }
+
       const f = getActiveFighter();
       const costs = { pads: 800, sparring: 1200, conditioning: 900, film: 600, recovery: 400, rest: 0 };
       const cost = costs[drill] ?? 0;
       if (state.budget < cost) { showToast('Not enough funds for this drill!'); return; }
 
       state.budget -= cost;
-      state.budget += state.sponsor.weeklyIncome;
-      const scBonus = Math.floor((state.facilities.scCoach - 1) * 2);
-      const strikeBonus = Math.floor((state.facilities.strikingCoach - 1));
+      const scBonus = Math.floor((state.facilities.scCoach - 1) * 1.5);
+      const coachChance = (state.facilities.strikingCoach - 1) * 0.12;
+      const CAMP_STAT_CAP = 6;
 
-      let logMsg = `Week ${state.campWeek}: `;
+      const tryAddAttr = (groupObj, keys) => {
+        if (state.campStatGains >= CAMP_STAT_CAP) return null;
+        const key = keys[Math.floor(Math.random() * keys.length)];
+        if (groupObj[key] < 99) {
+          groupObj[key] += 1;
+          state.campStatGains += 1;
+          return key;
+        }
+        return null;
+      };
+
+      let logMsg = `Wk ${state.campWeek} (Sess ${state.campWeek >= 6 ? 1 : 3 - state.campSessionsLeft}): `;
+      let gainedList = [];
+
       if (drill === 'pads') {
-        f.tech.jab = Math.min(99, f.tech.jab + 1 + strikeBonus);
-        f.tech.cross = Math.min(99, f.tech.cross + 1 + strikeBonus);
-        f.tech.lowKick = Math.min(99, f.tech.lowKick + 1);
-        state.fatigue = Math.min(100, state.fatigue + Math.max(8, 16 - scBonus));
-        logMsg += 'Pad work sharpened striking combinations.';
+        const g1 = tryAddAttr(f.tech, ['jab', 'cross', 'lowKick']);
+        if (g1) gainedList.push(g1);
+        if (Math.random() < 0.25 + coachChance) {
+          const g2 = tryAddAttr(f.tech, ['jab', 'cross', 'lowKick']);
+          if (g2) gainedList.push(g2);
+        }
+        state.fatigue = Math.min(100, state.fatigue + Math.max(9, 15 - scBonus));
+        logMsg += gainedList.length ? `Pad work (+1 ${gainedList.join(', ')})` : 'Pad work maintained sharpness (Camp stat cap reached)';
       } else if (drill === 'sparring') {
-        f.phys.koPower = Math.min(99, f.phys.koPower + 1 + strikeBonus);
-        f.ment.fightIq = Math.min(99, f.ment.fightIq + 1);
-        f.tech.guard = Math.min(99, f.tech.guard + 1);
-        state.fatigue = Math.min(100, state.fatigue + Math.max(14, 26 - scBonus));
-        logMsg += 'Hard sparring sharpened timing and power.';
+        const g1 = tryAddAttr(f.phys, ['koPower']);
+        if (g1) gainedList.push('koPower');
+        if (Math.random() < 0.35 + coachChance) {
+          const g2 = tryAddAttr(f.tech, ['guard']);
+          if (g2) gainedList.push('guard');
+        }
+        state.fatigue = Math.min(100, state.fatigue + Math.max(16, 24 - scBonus));
+        logMsg += gainedList.length ? `Hard sparring (+1 ${gainedList.join(', ')})` : 'Hard sparring kept timing sharp (Camp stat cap reached)';
       } else if (drill === 'conditioning') {
-        f.phys.cardio = Math.min(99, f.phys.cardio + 2);
-        f.phys.legCond = Math.min(99, f.phys.legCond + 1);
-        f.phys.speed = Math.min(99, f.phys.speed + 1);
-        state.fatigue = Math.min(100, state.fatigue + Math.max(10, 20 - scBonus));
-        logMsg += 'S&C improved gas tank and shin durability.';
+        const g1 = tryAddAttr(f.phys, ['cardio', 'legCond', 'speed']);
+        if (g1) gainedList.push(g1);
+        if (Math.random() < 0.25 + (state.facilities.scCoach - 1) * 0.1) {
+          const g2 = tryAddAttr(f.phys, ['cardio', 'legCond']);
+          if (g2) gainedList.push(g2);
+        }
+        state.fatigue = Math.min(100, state.fatigue + Math.max(11, 18 - scBonus));
+        logMsg += gainedList.length ? `S&C session (+1 ${gainedList.join(', ')})` : 'S&C maintained conditioning (Camp stat cap reached)';
       } else if (drill === 'film') {
-        f.ment.fightIq = Math.min(99, f.ment.fightIq + 2);
-        f.ment.composure = Math.min(99, f.ment.composure + 1);
-        f.morale = Math.min(100, f.morale + 4);
+        const g1 = tryAddAttr(f.ment, ['fightIq', 'composure']);
+        if (g1) gainedList.push(g1);
+        f.morale = Math.min(100, f.morale + 3);
         state.fatigue = Math.min(100, state.fatigue + 8);
-        logMsg += 'Film study boosted Fight IQ and composure.';
+        logMsg += gainedList.length ? `Film study (+1 ${gainedList.join(', ')}, +3 Morale)` : 'Film study boosted Morale (+3)';
       } else if (drill === 'recovery') {
-        state.fatigue = Math.max(0, state.fatigue - 35);
-        f.morale = Math.min(100, f.morale + 6);
-        logMsg += 'Ice bath & physio restored freshness.';
+        state.fatigue = Math.max(0, state.fatigue - 30);
+        f.morale = Math.min(100, f.morale + 5);
+        logMsg += 'Recovery & physio restored freshness (-30% Fatigue, +5 Morale).';
       } else if (drill === 'rest') {
         state.fatigue = Math.max(0, state.fatigue - 18);
-        logMsg += 'Light taper week preserved energy.';
+        logMsg += 'Light taper session preserved energy (-18% Fatigue).';
       }
 
-      if (drill !== 'recovery' && drill !== 'rest' && state.fatigue >= 78 && Math.random() < 0.25) {
-        f.phys.legCond = Math.max(55, f.phys.legCond - 3);
-        f.morale = Math.max(40, f.morale - 8);
+      if (isHeavy && state.fatigue >= 80 && Math.random() < 0.25) {
+        f.phys.legCond = Math.max(55, f.phys.legCond - 2);
+        f.morale = Math.max(40, f.morale - 6);
         logMsg += ' ⚠️ Minor shin tweak from overtraining!';
         showToast('⚠️ Overtraining tweak! Use Recovery.');
       }
 
       f.ovr = calcOvr(f);
       state.campLogs.unshift(logMsg);
-      if (state.campWeek < 6) state.campWeek += 1;
+
+      // Consume 1 session; advance week & pay weekly sponsor income once per week
+      state.campSessionsLeft -= 1;
+      if (state.campSessionsLeft <= 0 && state.campWeek < 6) {
+        state.campWeek += 1;
+        state.campSessionsLeft = state.campWeek === 6 ? 1 : 2;
+        state.budget += state.sponsor.weeklyIncome;
+        state.campLogs.unshift(`Week ${state.campWeek} started • Sponsor payout +$${state.sponsor.weeklyIncome.toLocaleString()}.`);
+      }
+
       saveState(); renderAll(); playSfx(520, 0.08);
     }
 
@@ -1640,198 +1744,602 @@
     // =========================================================================
     // 3D PERSPECTIVE RING & FIGHTER ENGINE (ZERO EXTERNAL DEPENDENCIES)
     // =========================================================================
-    function project3D(wx, wy, wz, camZoom = 1.0, camPanX = 0) {
-      // World coords: x in [-5, 5], y (height up) in [0, 4], z (depth) in [-4, 4]
-      const fov = 440 * camZoom;
-      const dist = 9.2;
-      const dz = wz + dist;
-      const scale = fov / Math.max(2.2, dz);
-      const cx = 380 + (wx - camPanX) * scale;
-      const cy = 248 - wy * scale + wz * 11; // angled broadcast camera
-      return { x: cx, y: cy, scale };
+    // =========================================================================
+    // REAL 3D WEBGL ARENA ENGINE (THREE.JS r128) + ARTICULATED HUMAN FIGHTERS
+    // =========================================================================
+    const threeArena = {
+      ready: false,
+      fallback2d: false,
+      scene: null,
+      camera: null,
+      renderer: null,
+      camMode: 'broadcast',
+      redRig: null,
+      blueRig: null,
+      flashLight: null,
+      shockRing: null,
+      shockAge: 99,
+      zoom: 1.0,
+      panX: 0,
+      lastTs: 0,
+      rState: { x: -1.35, z: 0.12, act: 'idle', actT: 0, dur: 0.42, kd: false, hitT: 0 },
+      bState: { x: 1.35, z: -0.12, act: 'idle', actT: 0, dur: 0.42, kd: false, hitT: 0 }
+    };
+
+    function createRingMatTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      const g = c.getContext('2d');
+      const grad = g.createRadialGradient(256, 256, 30, 256, 256, 360);
+      grad.addColorStop(0, '#273449');
+      grad.addColorStop(0.65, '#1b2638');
+      grad.addColorStop(1, '#111827');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 512, 512);
+
+      // Subtle canvas weave grid
+      g.strokeStyle = 'rgba(255,255,255,0.03)';
+      g.lineWidth = 1;
+      for (let i = 0; i < 512; i += 16) {
+        g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 512); g.stroke();
+        g.beginPath(); g.moveTo(0, i); g.lineTo(512, i); g.stroke();
+      }
+
+      // Outer ring boundary line
+      g.strokeStyle = 'rgba(245, 158, 11, 0.35)';
+      g.lineWidth = 6;
+      g.strokeRect(22, 22, 468, 468);
+
+      // Center BYON 61KG emblem
+      g.strokeStyle = 'rgba(245, 158, 11, 0.55)';
+      g.lineWidth = 8;
+      g.beginPath(); g.arc(256, 256, 94, 0, Math.PI * 2); g.stroke();
+      g.strokeStyle = 'rgba(248, 250, 242, 0.2)';
+      g.lineWidth = 2;
+      g.beginPath(); g.arc(256, 256, 78, 0, Math.PI * 2); g.stroke();
+
+      g.fillStyle = 'rgba(245, 158, 11, 0.65)';
+      g.font = '900 34px Inter, sans-serif';
+      g.textAlign = 'center';
+      g.fillText('BYON', 256, 250);
+      g.fillStyle = 'rgba(226, 232, 240, 0.6)';
+      g.font = '800 18px Inter, sans-serif';
+      g.fillText('61KG WORLD GP', 256, 278);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    function buildFighterRig(cornerHex, skinHex, hairHex, shortsHex) {
+      const root = new THREE.Group();
+      const skinMat = new THREE.MeshStandardMaterial({ color: skinHex, roughness: 0.55, metalness: 0.05 });
+      const shortsMat = new THREE.MeshStandardMaterial({ color: shortsHex, roughness: 0.45, metalness: 0.1 });
+      const trimMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.35, metalness: 0.3 });
+      const gloveMat = new THREE.MeshStandardMaterial({ color: cornerHex, roughness: 0.35, metalness: 0.15 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: hairHex, roughness: 0.75 });
+      const tapeMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.6 });
+
+      // Shadow disc on mat
+      const shadowGeo = new THREE.CircleGeometry(0.42, 24);
+      const shadowMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.45 });
+      const shadow = new THREE.Mesh(shadowGeo, shadowMat);
+      shadow.rotation.x = -Math.PI / 2;
+      shadow.position.y = 0.02;
+      root.add(shadow);
+
+      // Pelvis (center of mass at ~0.92m)
+      const pelvis = new THREE.Group();
+      pelvis.position.y = 0.92;
+      root.add(pelvis);
+
+      const shortsMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.21, 0.24, 14), shortsMat);
+      shortsMesh.castShadow = true;
+      pelvis.add(shortsMesh);
+
+      const beltMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.195, 0.195, 0.06, 14), trimMat);
+      beltMesh.position.y = 0.11;
+      pelvis.add(beltMesh);
+
+      // Spine + Chest
+      const spine = new THREE.Group();
+      spine.position.y = 0.12;
+      pelvis.add(spine);
+
+      const absMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.16, 0.24, 14), skinMat);
+      absMesh.position.y = 0.12;
+      absMesh.castShadow = true;
+      spine.add(absMesh);
+
+      const chest = new THREE.Group();
+      chest.position.y = 0.25;
+      spine.add(chest);
+
+      const torsoMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.175, 0.28, 14), skinMat);
+      torsoMesh.position.y = 0.12;
+      torsoMesh.scale.set(1.12, 1, 0.82);
+      torsoMesh.castShadow = true;
+      chest.add(torsoMesh);
+
+      // Neck & Head
+      const neck = new THREE.Group();
+      neck.position.y = 0.28;
+      chest.add(neck);
+
+      const neckMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.075, 0.1, 10), skinMat);
+      neckMesh.position.y = 0.04;
+      neck.add(neckMesh);
+
+      const head = new THREE.Group();
+      head.position.y = 0.12;
+      neck.add(head);
+
+      const skull = new THREE.Mesh(new THREE.SphereGeometry(0.135, 16, 14), skinMat);
+      skull.scale.set(0.92, 1.08, 0.98);
+      skull.position.y = 0.09;
+      skull.castShadow = true;
+      head.add(skull);
+
+      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.138, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat);
+      hair.scale.set(0.94, 1.08, 1.0);
+      hair.position.set(0, 0.105, -0.015);
+      head.add(hair);
+
+      // Arm builder (side = -1 left, +1 right)
+      function makeArm(side) {
+        const shoulder = new THREE.Group();
+        shoulder.position.set(side * 0.26, 0.22, 0);
+        chest.add(shoulder);
+
+        const delt = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 10), skinMat);
+        shoulder.add(delt);
+
+        const upperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.05, 0.28, 10), skinMat);
+        upperArm.position.y = -0.14;
+        upperArm.castShadow = true;
+        shoulder.add(upperArm);
+
+        const elbow = new THREE.Group();
+        elbow.position.y = -0.28;
+        shoulder.add(elbow);
+
+        const elbowJoint = new THREE.Mesh(new THREE.SphereGeometry(0.052, 8, 8), skinMat);
+        elbow.add(elbowJoint);
+
+        const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.042, 0.25, 10), skinMat);
+        forearm.position.y = -0.125;
+        forearm.castShadow = true;
+        elbow.add(forearm);
+
+        const wrist = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.046, 0.06, 10), tapeMat);
+        wrist.position.y = -0.24;
+        elbow.add(wrist);
+
+        const glove = new THREE.Mesh(new THREE.SphereGeometry(0.088, 12, 12), gloveMat);
+        glove.scale.set(0.95, 1.15, 1.05);
+        glove.position.y = -0.32;
+        glove.castShadow = true;
+        elbow.add(glove);
+
+        return { shoulder, elbow, glove };
+      }
+
+      // Leg builder (side = -1 left, +1 right)
+      function makeLeg(side) {
+        const hip = new THREE.Group();
+        hip.position.set(side * 0.12, -0.08, 0);
+        pelvis.add(hip);
+
+        const legShort = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.105, 0.2, 12), shortsMat);
+        legShort.position.y = -0.08;
+        hip.add(legShort);
+
+        const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.062, 0.4, 10), skinMat);
+        thigh.position.y = -0.22;
+        thigh.castShadow = true;
+        hip.add(thigh);
+
+        const knee = new THREE.Group();
+        knee.position.y = -0.42;
+        hip.add(knee);
+
+        const kneeCap = new THREE.Mesh(new THREE.SphereGeometry(0.062, 10, 10), skinMat);
+        knee.add(kneeCap);
+
+        const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.044, 0.4, 10), skinMat);
+        shin.position.y = -0.2;
+        shin.castShadow = true;
+        knee.add(shin);
+
+        const ankle = new THREE.Mesh(new THREE.CylinderGeometry(0.047, 0.047, 0.08, 10), tapeMat);
+        ankle.position.y = -0.36;
+        knee.add(ankle);
+
+        const foot = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.055, 0.2), skinMat);
+        foot.position.set(0, -0.41, 0.05);
+        foot.castShadow = true;
+        knee.add(foot);
+
+        return { hip, knee, foot };
+      }
+
+      const leftArm = makeArm(-1);
+      const rightArm = makeArm(1);
+      const leftLeg = makeLeg(-1);
+      const rightLeg = makeLeg(1);
+
+      return {
+        root, shadow, pelvis, spine, chest, neck, head,
+        leftArm, rightArm, leftLeg, rightLeg
+      };
+    }
+
+    function initThreeArena() {
+      const cvs = document.getElementById('ringCanvas');
+      if (!cvs) return;
+      if (typeof THREE === 'undefined') {
+        threeArena.fallback2d = true;
+        return;
+      }
+      try {
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x050914);
+        scene.fog = new THREE.FogExp2(0x050914, 0.045);
+
+        const vp = document.getElementById('ringViewport');
+        const w = (vp && vp.clientWidth > 100) ? vp.clientWidth : 760;
+        const h = (vp && vp.clientHeight > 100) ? vp.clientHeight : 380;
+
+        const camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 60);
+        camera.position.set(0, 3.3, 7.6);
+        camera.lookAt(0, 1.05, 0);
+
+        const renderer = new THREE.WebGLRenderer({ canvas: cvs, antialias: true, powerPreference: 'high-performance' });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(w, h, false);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+        // Arena Lighting
+        const hemi = new THREE.HemisphereLight(0x93c5fd, 0x0f172a, 0.65);
+        scene.add(hemi);
+
+        const mainSpot = new THREE.SpotLight(0xfffbeb, 1.5, 24, Math.PI / 4, 0.45, 1.2);
+        mainSpot.position.set(0, 8.5, 2.2);
+        mainSpot.castShadow = true;
+        mainSpot.shadow.mapSize.width = 1024;
+        mainSpot.shadow.mapSize.height = 1024;
+        scene.add(mainSpot);
+
+        const redRim = new THREE.PointLight(0xef4444, 0.8, 12);
+        redRim.position.set(-4.5, 3.2, -2.5);
+        scene.add(redRim);
+
+        const blueRim = new THREE.PointLight(0x38bdf8, 0.8, 12);
+        blueRim.position.set(4.5, 3.2, -2.5);
+        scene.add(blueRim);
+
+        const flashLight = new THREE.PointLight(0xfbbf24, 0, 6);
+        flashLight.position.set(0, 1.5, 0.5);
+        scene.add(flashLight);
+
+        // Ring Mat & Apron
+        const matGeo = new THREE.BoxGeometry(8.8, 0.45, 7.0);
+        const matTex = createRingMatTexture();
+        const apronMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.7 });
+        const topMat = new THREE.MeshStandardMaterial({ map: matTex, roughness: 0.85 });
+        const ringBase = new THREE.Mesh(matGeo, [apronMat, apronMat, topMat, apronMat, apronMat, apronMat]);
+        ringBase.position.y = -0.225;
+        ringBase.receiveShadow = true;
+        scene.add(ringBase);
+
+        // Gold apron trim
+        const trim = new THREE.Mesh(new THREE.BoxGeometry(8.86, 0.06, 7.06), new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.4, metalness: 0.4 }));
+        trim.position.y = -0.02;
+        scene.add(trim);
+
+        // Arena Floor
+        const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ color: 0x04070f, roughness: 0.95 }));
+        floor.rotation.x = -Math.PI / 2;
+        floor.position.y = -0.46;
+        scene.add(floor);
+
+        // 4 Corner Posts
+        const postCoords = [
+          [-4.2, -3.3, 0xef4444],
+          [-4.2,  3.3, 0xef4444],
+          [ 4.2, -3.3, 0x38bdf8],
+          [ 4.2,  3.3, 0x38bdf8]
+        ];
+        postCoords.forEach(([px, pz, col]) => {
+          const post = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.1, 0.1, 1.85, 12),
+            new THREE.MeshStandardMaterial({ color: col, roughness: 0.35 })
+          );
+          post.position.set(px, 0.92, pz);
+          post.castShadow = true;
+          scene.add(post);
+        });
+
+        // 3 Tiers of Ropes
+        const ropeHeights = [0.55, 1.0, 1.45];
+        ropeHeights.forEach((ry, idx) => {
+          const rCol = idx === 1 ? 0xf59e0b : 0xcbd5e1;
+          const backMat = new THREE.MeshStandardMaterial({ color: rCol, roughness: 0.5 });
+          const frontMat = new THREE.MeshStandardMaterial({ color: rCol, roughness: 0.5, transparent: true, opacity: 0.32 });
+
+          [-3.3, 3.3].forEach((rz) => {
+            const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 8.4, 8), rz > 0 ? frontMat : backMat);
+            rope.rotation.z = Math.PI / 2;
+            rope.position.set(0, ry, rz);
+            scene.add(rope);
+          });
+          [-4.2, 4.2].forEach((rx) => {
+            const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 6.6, 8), backMat);
+            rope.rotation.x = Math.PI / 2;
+            rope.position.set(rx, ry, 0);
+            scene.add(rope);
+          });
+        });
+
+        // Impact Shockwave Ring
+        const shockRing = new THREE.Mesh(
+          new THREE.RingGeometry(0.1, 0.32, 24),
+          new THREE.MeshBasicMaterial({ color: 0xfbbf24, side: THREE.DoubleSide, transparent: true, opacity: 0 })
+        );
+        shockRing.position.set(0, 1.3, 0);
+        scene.add(shockRing);
+
+        // Build Red & Blue 3D Human Fighters
+        const redRig = buildFighterRig(0xef4444, 0xe0ac69, 0x1e293b, 0x991b1b);
+        redRig.root.position.set(-1.35, 0, 0.12);
+        redRig.root.rotation.y = Math.PI / 2;
+        scene.add(redRig.root);
+
+        const blueRig = buildFighterRig(0x38bdf8, 0xd49b6a, 0x0f172a, 0x075985);
+        blueRig.root.position.set(1.35, 0, -0.12);
+        blueRig.root.rotation.y = -Math.PI / 2;
+        scene.add(blueRig.root);
+
+        threeArena.scene = scene;
+        threeArena.camera = camera;
+        threeArena.renderer = renderer;
+        threeArena.redRig = redRig;
+        threeArena.blueRig = blueRig;
+        threeArena.flashLight = flashLight;
+        threeArena.shockRing = shockRing;
+        threeArena.ready = true;
+        threeArena.lastTs = performance.now();
+
+        requestAnimationFrame(animateThreeArena);
+      } catch (err) {
+        threeArena.fallback2d = true;
+      }
+    }
+
+    function resizeThreeArena() {
+      if (!threeArena.ready || !threeArena.renderer || !threeArena.camera) return;
+      const vp = document.getElementById('ringViewport');
+      if (!vp) return;
+      const w = vp.clientWidth > 100 ? vp.clientWidth : 760;
+      const h = vp.clientHeight > 100 ? vp.clientHeight : 380;
+      threeArena.camera.aspect = w / h;
+      threeArena.camera.updateProjectionMatrix();
+      threeArena.renderer.setSize(w, h, false);
+    }
+
+    function lerp(a, b, t) { return a + (b - a) * Math.min(1, t); }
+
+    function applyFighterPose(rig, fState, facingSign, nowSec, dt) {
+      const baseYaw = facingSign > 0 ? Math.PI / 2 : -Math.PI / 2;
+
+      let posY = 0;
+      let yaw = baseYaw;
+      let rollZ = 0;
+      let spineX = 0.08, spineY = 0;
+      let headX = 0, headY = 0;
+
+      // Muay Thai high guard defaults
+      let lShX = -1.25, lShY = 0.15, lShZ = -0.22, lElX = -1.65;
+      let rShX = -1.15, rShY = -0.18, rShZ = 0.22, rElX = -1.75;
+
+      // Fighting stance legs
+      let lHipX = -0.22, lHipZ = -0.08, lKneeX = 0.35;
+      let rHipX = 0.18, rHipZ = 0.08, rKneeX = 0.25;
+
+      if (fState.kd) {
+        posY = 0.22;
+        rollZ = facingSign > 0 ? -1.48 : 1.48;
+        lShX = -0.4; lElX = -0.6;
+        rShX = -0.5; rElX = -0.5;
+        lHipX = -0.35; lKneeX = 0.7;
+        rHipX = 0.15; rKneeX = 0.4;
+      } else {
+        const bounce = Math.sin(nowSec * 6.5 + (facingSign > 0 ? 0 : 1.7));
+        posY = Math.abs(bounce) * 0.035;
+        spineX = 0.1 + bounce * 0.03;
+
+        if (fState.act !== 'idle' && fState.actT > 0) {
+          const p = 1 - (fState.actT / fState.dur);
+          const snap = Math.sin(p * Math.PI);
+
+          if (fState.act === 'jab') {
+            spineY = -0.28 * snap;
+            lShX = lerp(-1.25, -1.62, snap);
+            lElX = lerp(-1.65, -0.08, snap);
+            rShX = -1.35; rElX = -1.95;
+          } else if (fState.act === 'cross') {
+            spineY = 0.48 * snap;
+            spineX = 0.22 * snap;
+            rShX = lerp(-1.15, -1.65, snap);
+            rElX = lerp(-1.75, -0.05, snap);
+            lShX = -1.35; lElX = -1.95;
+          } else if (fState.act === 'hook') {
+            spineY = -0.52 * snap;
+            lShX = -1.45;
+            lShY = lerp(0.15, -0.85, snap);
+            lShZ = lerp(-0.22, -0.95, snap);
+            lElX = -1.45;
+          } else if (fState.act === 'lowKick') {
+            spineX = -0.15 * snap;
+            spineY = -0.55 * snap;
+            rHipX = lerp(0.18, -1.15, snap);
+            rHipZ = lerp(0.08, 0.88, snap);
+            rKneeX = lerp(0.25, 0.18, snap);
+            rShX = -0.3 * snap;
+          } else if (fState.act === 'highKick') {
+            spineX = -0.34 * snap;
+            spineY = -0.62 * snap;
+            rHipX = lerp(0.18, -1.95, snap);
+            rHipZ = lerp(0.08, 0.95, snap);
+            rKneeX = lerp(0.25, 0.08, snap);
+            lShX = -1.4; rShX = -0.2;
+          } else if (fState.act === 'knee') {
+            posY = 0.14 * snap;
+            spineX = -0.18 * snap;
+            rHipX = lerp(0.18, -1.65, snap);
+            rKneeX = lerp(0.25, 1.85, snap);
+            lShX = -1.6; rShX = -1.6; lElX = -1.3; rElX = -1.3;
+          } else if (fState.act === 'spinElbow') {
+            yaw = baseYaw + facingSign * (p * Math.PI * 2);
+            spineX = 0.28 * snap;
+            rShX = -1.55;
+            rShZ = 1.15 * snap;
+            rElX = -2.25;
+            lHipX = -0.35; rHipX = 0.25;
+          } else if (fState.act === 'flyElbow') {
+            posY = 0.92 * snap;
+            spineX = 0.42 * snap;
+            rShX = lerp(-1.15, -2.15, snap);
+            rElX = -2.2;
+            lHipX = -1.15 * snap; lKneeX = 1.45 * snap;
+            rHipX = 0.45 * snap; rKneeX = 0.65 * snap;
+          }
+        }
+
+        if (fState.hitT > 0) {
+          const hs = Math.sin((fState.hitT / 0.28) * Math.PI);
+          headX = -0.45 * hs;
+          spineX = -0.25 * hs;
+        }
+      }
+
+      const k = Math.min(1, dt * 16);
+      rig.root.position.x = lerp(rig.root.position.x, fState.x, k);
+      rig.root.position.z = lerp(rig.root.position.z, fState.z, k);
+      rig.root.position.y = lerp(rig.root.position.y, posY, Math.min(1, dt * 20));
+      rig.root.rotation.y = fState.act === 'spinElbow' && fState.actT > 0 ? yaw : lerp(rig.root.rotation.y, yaw, k);
+      rig.root.rotation.z = lerp(rig.root.rotation.z, rollZ, k);
+      rig.shadow.position.y = Math.max(0.02, 0.02 - rig.root.position.y);
+
+      rig.spine.rotation.x = lerp(rig.spine.rotation.x, spineX, k);
+      rig.spine.rotation.y = lerp(rig.spine.rotation.y, spineY, k);
+      rig.head.rotation.x = lerp(rig.head.rotation.x, headX, k);
+      rig.head.rotation.y = lerp(rig.head.rotation.y, headY, k);
+
+      rig.leftArm.shoulder.rotation.set(lerp(rig.leftArm.shoulder.rotation.x, lShX, k), lerp(rig.leftArm.shoulder.rotation.y, lShY, k), lerp(rig.leftArm.shoulder.rotation.z, lShZ, k));
+      rig.leftArm.elbow.rotation.x = lerp(rig.leftArm.elbow.rotation.x, lElX, k);
+      rig.rightArm.shoulder.rotation.set(lerp(rig.rightArm.shoulder.rotation.x, rShX, k), lerp(rig.rightArm.shoulder.rotation.y, rShY, k), lerp(rig.rightArm.shoulder.rotation.z, rShZ, k));
+      rig.rightArm.elbow.rotation.x = lerp(rig.rightArm.elbow.rotation.x, rElX, k);
+
+      rig.leftLeg.hip.rotation.set(lerp(rig.leftLeg.hip.rotation.x, lHipX, k), 0, lerp(rig.leftLeg.hip.rotation.z, lHipZ, k));
+      rig.leftLeg.knee.rotation.x = lerp(rig.leftLeg.knee.rotation.x, lKneeX, k);
+      rig.rightLeg.hip.rotation.set(lerp(rig.rightLeg.hip.rotation.x, rHipX, k), 0, lerp(rig.rightLeg.hip.rotation.z, rHipZ, k));
+      rig.rightLeg.knee.rotation.x = lerp(rig.rightLeg.knee.rotation.x, rKneeX, k);
+    }
+
+    function animateThreeArena(ts) {
+      if (!threeArena.ready) return;
+      const dt = Math.min(0.05, Math.max(0.008, (ts - threeArena.lastTs) / 1000));
+      threeArena.lastTs = ts;
+      const nowSec = ts / 1000;
+
+      [threeArena.rState, threeArena.bState].forEach(st => {
+        if (st.actT > 0) st.actT = Math.max(0, st.actT - dt);
+        if (st.actT === 0 && st.act !== 'idle') st.act = 'idle';
+        if (st.hitT > 0) st.hitT = Math.max(0, st.hitT - dt);
+      });
+
+      applyFighterPose(threeArena.redRig, threeArena.rState, 1, nowSec, dt);
+      applyFighterPose(threeArena.blueRig, threeArena.bState, -1, nowSec, dt);
+
+      if (threeArena.shockAge < 0.35) {
+        threeArena.shockAge += dt;
+        const t = threeArena.shockAge / 0.35;
+        threeArena.shockRing.scale.setScalar(1 + t * 2.8);
+        threeArena.shockRing.material.opacity = (1 - t) * 0.85;
+        threeArena.flashLight.intensity = (1 - t) * 2.6;
+      } else {
+        threeArena.shockRing.material.opacity = 0;
+        threeArena.flashLight.intensity = 0;
+      }
+
+      const zInv = 1 / (threeArena.zoom || 1);
+      const px = threeArena.panX || 0;
+      let targetCam = { x: px, y: 3.15 * zInv, z: 7.4 * zInv, lx: px, ly: 1.05, lz: 0 };
+      if (threeArena.camMode === 'ringside') {
+        targetCam = { x: px + Math.sin(nowSec * 0.35) * 0.35, y: 1.55 * zInv, z: 5.1 * zInv, lx: px, ly: 1.1, lz: 0 };
+      } else if (threeArena.camMode === 'action') {
+        targetCam = { x: px + Math.sin(nowSec * 0.6) * 1.4, y: 2.35 * zInv, z: 4.9 * zInv, lx: px, ly: 1.15, lz: 0 };
+      } else if (threeArena.camMode === 'overhead') {
+        targetCam = { x: px, y: 7.8 * zInv, z: 2.2 * zInv, lx: px, ly: 0.4, lz: 0 };
+      }
+
+      threeArena.camera.position.x = lerp(threeArena.camera.position.x, targetCam.x, dt * 5);
+      threeArena.camera.position.y = lerp(threeArena.camera.position.y, targetCam.y, dt * 5);
+      threeArena.camera.position.z = lerp(threeArena.camera.position.z, targetCam.z, dt * 5);
+      threeArena.camera.lookAt(targetCam.lx, targetCam.ly, targetCam.lz);
+
+      threeArena.renderer.render(threeArena.scene, threeArena.camera);
+      requestAnimationFrame(animateThreeArena);
     }
 
     function draw3DRing(anim = {}) {
-      const cvs = document.getElementById('ringCanvas');
-      const ctx = cvs.getContext('2d');
-      const W = cvs.width, H = cvs.height;
-      ctx.clearRect(0, 0, W, H);
+      if (!threeArena.ready && !threeArena.fallback2d) initThreeArena();
 
-      const zoom = anim.zoom || 1.0;
-      const panX = anim.panX || 0;
+      const rAct = anim.rAct || 'idle';
+      const bAct = anim.bAct || 'idle';
+      threeArena.rState.x = anim.rX ?? -1.35;
+      threeArena.bState.x = anim.bX ?? 1.35;
+      threeArena.rState.kd = !!anim.rKd;
+      threeArena.bState.kd = !!anim.bKd;
+      threeArena.zoom = anim.zoom || 1.0;
+      threeArena.panX = anim.panX || 0;
 
-      // Arena Dark Background & Overhead Spotlights
-      const bg = ctx.createLinearGradient(0, 0, 0, H);
-      bg.addColorStop(0, '#04070f');
-      bg.addColorStop(0.55, '#0b1120');
-      bg.addColorStop(1, '#090d16');
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, W, H);
-
-      // Volumetric Spotlight Cones
-      [210, 380, 550].forEach((sx, idx) => {
-        const grad = ctx.createRadialGradient(sx, 20, 10, sx, 220, 240);
-        grad.addColorStop(0, idx === 1 ? 'rgba(245, 158, 11, 0.14)' : 'rgba(56, 189, 248, 0.08)');
-        grad.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, W, H);
-      });
-
-      // 3D Ring Floor Quad
-      const corners = [
-        project3D(-4.6, 0, 3.6, zoom, panX),   // front-left
-        project3D(4.6, 0, 3.6, zoom, panX),    // front-right
-        project3D(4.6, 0, -3.6, zoom, panX),   // back-right
-        project3D(-4.6, 0, -3.6, zoom, panX)   // back-left
-      ];
-
-      // Ring Apron (3D thickness)
-      ctx.fillStyle = '#0f172a';
-      ctx.beginPath();
-      ctx.moveTo(corners[0].x, corners[0].y);
-      ctx.lineTo(corners[1].x, corners[1].y);
-      ctx.lineTo(corners[1].x, corners[1].y + 28);
-      ctx.lineTo(corners[0].x, corners[0].y + 28);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = '#f59e0b';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-
-      // Canvas Mat
-      const matGrad = ctx.createLinearGradient(0, corners[3].y, 0, corners[0].y);
-      matGrad.addColorStop(0, '#1e293b');
-      matGrad.addColorStop(1, '#293548');
-      ctx.fillStyle = matGrad;
-      ctx.beginPath();
-      ctx.moveTo(corners[0].x, corners[0].y);
-      ctx.lineTo(corners[1].x, corners[1].y);
-      ctx.lineTo(corners[2].x, corners[2].y);
-      ctx.lineTo(corners[3].x, corners[3].y);
-      ctx.closePath();
-      ctx.fill();
-
-      // Center BYON Logo on 3D Mat
-      const cMid = project3D(0, 0, 0, zoom, panX);
-      ctx.save();
-      ctx.translate(cMid.x, cMid.y);
-      ctx.scale(1, 0.45);
-      ctx.strokeStyle = 'rgba(245, 158, 11, 0.25)';
-      ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(0, 0, 44 * zoom, 0, Math.PI * 2); ctx.stroke();
-      ctx.fillStyle = 'rgba(245, 158, 11, 0.22)';
-      ctx.font = '900 18px Inter, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('BYON 61KG', 0, 6);
-      ctx.restore();
-
-      // Back Ropes (behind fighters)
-      [0.65, 1.25, 1.85].forEach((ry, idx) => {
-        const pL = project3D(-4.6, ry, -3.6, zoom, panX);
-        const pR = project3D(4.6, ry, -3.6, zoom, panX);
-        ctx.strokeStyle = idx === 1 ? '#f59e0b' : '#94a3b8';
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(pL.x, pL.y); ctx.lineTo(pR.x, pR.y); ctx.stroke();
-      });
-
-      // Back Corner Posts
-      [[-4.6, -3.6, '#ef4444'], [4.6, -3.6, '#38bdf8']].forEach(([px, pz, col]) => {
-        const bot = project3D(px, 0, pz, zoom, panX);
-        const top = project3D(px, 2.15, pz, zoom, panX);
-        ctx.strokeStyle = col; ctx.lineWidth = 7;
-        ctx.beginPath(); ctx.moveTo(bot.x, bot.y); ctx.lineTo(top.x, top.y); ctx.stroke();
-      });
-
-      // Draw 3D-shaded Articulated Fighter
-      const drawFighter3D = (wx, wz, color, facingRight, action, isKd) => {
-        const base = project3D(wx, 0, wz, zoom, panX);
-        const s = base.scale / 48; // normalized scale (~1.0)
-        ctx.save();
-        ctx.translate(base.x, base.y);
-
-        // Ground shadow
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
-        ctx.beginPath(); ctx.ellipse(0, 2, 26 * s, 9 * s, 0, 0, Math.PI * 2); ctx.fill();
-
-        if (isKd) {
-          ctx.rotate(facingRight ? -1.35 : 1.35);
-          ctx.translate(0, -10 * s);
-        }
-
-        const dir = facingRight ? 1 : -1;
-        const kickExtend = action === 'kick' ? 32 * s * dir : 0;
-        const punchExtend = action === 'punch' ? 28 * s * dir : 0;
-
-        // Back & Front Legs
-        ctx.lineCap = 'round';
-        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 9 * s;
-        ctx.beginPath(); ctx.moveTo(-8 * s, -44 * s); ctx.lineTo(-14 * s, 0); ctx.stroke();
-        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 9 * s;
-        ctx.beginPath(); ctx.moveTo(8 * s, -44 * s); ctx.lineTo(14 * s + kickExtend, kickExtend ? -24 * s : 0); ctx.stroke();
-
-        // 3D Shaded Shorts
-        const shortGrad = ctx.createLinearGradient(-16 * s, 0, 16 * s, 0);
-        shortGrad.addColorStop(0, color);
-        shortGrad.addColorStop(1, '#0f172a');
-        ctx.fillStyle = shortGrad;
-        ctx.beginPath();
-        ctx.roundRect(-16 * s, -62 * s, 32 * s, 22 * s, 4 * s);
-        ctx.fill();
-
-        // 3D Shaded Torso
-        const torsoGrad = ctx.createLinearGradient(-15 * s, 0, 15 * s, 0);
-        torsoGrad.addColorStop(0, '#f1f5f9');
-        torsoGrad.addColorStop(1, '#94a3b8');
-        ctx.fillStyle = torsoGrad;
-        ctx.beginPath();
-        ctx.roundRect(-14 * s, -106 * s, 28 * s, 46 * s, 6 * s);
-        ctx.fill();
-
-        // Head
-        const headGrad = ctx.createRadialGradient(-3 * s, -124 * s, 2 * s, 0, -122 * s, 14 * s);
-        headGrad.addColorStop(0, '#f8fafc');
-        headGrad.addColorStop(1, '#94a3b8');
-        ctx.fillStyle = headGrad;
-        ctx.beginPath(); ctx.arc(0, -122 * s, 13 * s, 0, Math.PI * 2); ctx.fill();
-
-        // Gloves (Rear + Lead Punch)
-        ctx.fillStyle = color;
-        ctx.beginPath(); ctx.arc(dir * 16 * s + punchExtend, -96 * s, 8.5 * s, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(dir * 6 * s, -86 * s, 7.5 * s, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-      };
-
-      const rX = anim.rX ?? -1.35;
-      const bX = anim.bX ?? 1.35;
-      drawFighter3D(rX, 0.2, '#ef4444', true, anim.rAct || 'idle', !!anim.rKd);
-      drawFighter3D(bX, -0.2, '#38bdf8', false, anim.bAct || 'idle', !!anim.bKd);
-
-      // Impact Flash
-      if (anim.flash) {
-        const fp = project3D(anim.flash.wx, 1.35, 0, zoom, panX);
-        const fg = ctx.createRadialGradient(fp.x, fp.y, 2, fp.x, fp.y, 38 * zoom);
-        fg.addColorStop(0, anim.flash.color);
-        fg.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = fg;
-        ctx.beginPath(); ctx.arc(fp.x, fp.y, 38 * zoom, 0, Math.PI * 2); ctx.fill();
+      if (rAct !== 'idle') {
+        threeArena.rState.act = rAct;
+        threeArena.rState.dur = (rAct === 'spinElbow' || rAct === 'flyElbow') ? 0.56 : 0.40;
+        threeArena.rState.actT = threeArena.rState.dur;
+        threeArena.bState.hitT = 0.28;
+      }
+      if (bAct !== 'idle') {
+        threeArena.bState.act = bAct;
+        threeArena.bState.dur = (bAct === 'spinElbow' || bAct === 'flyElbow') ? 0.56 : 0.40;
+        threeArena.bState.actT = threeArena.bState.dur;
+        threeArena.rState.hitT = 0.28;
       }
 
-      // Front Ropes (semi-transparent so fighters stay crisp)
-      [0.65, 1.25, 1.85].forEach((ry, idx) => {
-        const pL = project3D(-4.6, ry, 3.6, zoom, panX);
-        const pR = project3D(4.6, ry, 3.6, zoom, panX);
-        ctx.strokeStyle = idx === 1 ? 'rgba(245, 158, 11, 0.55)' : 'rgba(148, 163, 184, 0.38)';
-        ctx.lineWidth = 2.2;
-        ctx.beginPath(); ctx.moveTo(pL.x, pL.y); ctx.lineTo(pR.x, pR.y); ctx.stroke();
-      });
+      if (anim.flash && threeArena.ready) {
+        threeArena.flashLight.position.set(anim.flash.wx || 0, 1.45, 0.4);
+        threeArena.flashLight.color.setHex(anim.flash.color && anim.flash.color.includes('56,189,248') ? 0x38bdf8 : 0xfbbf24);
+        threeArena.shockRing.position.set(anim.flash.wx || 0, 1.35, 0.15);
+        threeArena.shockRing.material.color.setHex(anim.flash.color && anim.flash.color.includes('56,189,248') ? 0x38bdf8 : 0xfbbf24);
+        threeArena.shockAge = 0;
+      }
 
-      // Front Corner Posts
-      [[-4.6, 3.6, '#ef4444'], [4.6, 3.6, '#38bdf8']].forEach(([px, pz, col]) => {
-        const bot = project3D(px, 0, pz, zoom, panX);
-        const top = project3D(px, 2.15, pz, zoom, panX);
-        ctx.strokeStyle = col; ctx.lineWidth = 8;
-        ctx.beginPath(); ctx.moveTo(bot.x, bot.y); ctx.lineTo(top.x, top.y); ctx.stroke();
-      });
+      if (threeArena.ready) return;
+
+      const cvs = document.getElementById('ringCanvas');
+      if (!cvs) return;
+      const ctx = cvs.getContext('2d');
+      if (!ctx) return;
+      const W = cvs.width, H = cvs.height;
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '700 14px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('BYON 61kg Arena (WebGL Unavailable)', W / 2, H / 2);
     }
 
     // =========================================================================
@@ -1980,6 +2488,16 @@
       updateLimbHud(rState, bState);
       renderScorecardTable([]);
       draw3DRing();
+      window.addEventListener('resize', resizeThreeArena);
+      document.querySelectorAll('.cam-btn').forEach(btn => btn.addEventListener('click', () => {
+        threeArena.camMode = btn.dataset.cam;
+        document.querySelectorAll('.cam-btn').forEach(b => {
+          const active = b.dataset.cam === threeArena.camMode;
+          b.className = active
+            ? 'cam-btn px-2 py-0.5 rounded bg-amber-500 text-slate-950 text-[10px] font-extrabold shadow'
+            : 'cam-btn px-2 py-0.5 rounded bg-slate-900/85 hover:bg-slate-800 text-slate-200 border border-slate-700/80 text-[10px] font-bold';
+        });
+      }));
       addPlayLog(`🔔 Bell rings! ${red.name} vs ${blue.name} (${maxRounds} Rounds).`, 'text-amber-400 font-bold');
 
       if (!liveMode) {
@@ -2013,30 +2531,66 @@
       let flash = null, rKd = false, bKd = false, rAct = 'idle', bAct = 'idle';
       let rX = -1.1, bX = 1.1, zoom = 1.0, panX = 0;
 
+      let strikeCallout = '';
       if (Math.random() < rHitChance) {
         const baseDmg = 3.5 + (red.phys.koPower - 70) * 0.14 + Math.random() * 4.5;
         if (tacTarget === 'leg') {
           bState.leg = Math.max(0, bState.leg - baseDmg * 1.35);
-          rAct = 'kick';
-          if (!instant) addPlayLog(`R${liveSim.round}: ${red.name} chops the lead leg of ${blue.name}!`, 'text-amber-300');
+          rAct = 'lowKick';
+          strikeCallout = `${red.name.split(' ')[0].toUpperCase()} • LOW KICK`;
+          if (!instant) addPlayLog(`R${liveSim.round}: ${red.name} chops the lead leg of ${blue.name} with a thunderous low kick!`, 'text-amber-300');
         } else if (tacTarget === 'body') {
+          const rollB = Math.random();
           bState.body = Math.max(0, bState.body - baseDmg * 1.25);
           bState.cardio = Math.max(10, bState.cardio - 2.4);
-          rAct = 'punch';
-          if (!instant) addPlayLog(`R${liveSim.round}: ${red.name} rips a heavy body shot!`, 'text-orange-300');
+          if (rollB < 0.42) {
+            rAct = 'knee';
+            strikeCallout = `${red.name.split(' ')[0].toUpperCase()} • SPEAR KNEE`;
+            if (!instant) addPlayLog(`R${liveSim.round}: ${red.name} drives a vicious spear knee into ${blue.name}'s ribs!`, 'text-orange-300');
+          } else {
+            rAct = 'hook';
+            strikeCallout = `${red.name.split(' ')[0].toUpperCase()} • LIVER HOOK`;
+            if (!instant) addPlayLog(`R${liveSim.round}: ${red.name} rips a heavy left hook to the body!`, 'text-orange-300');
+          }
         } else {
-          bState.head = Math.max(0, bState.head - baseDmg * 1.15);
-          rAct = 'punch';
-          if (!instant) addPlayLog(`R${liveSim.round}: ${red.name} lands a clean combination upstairs!`, 'text-red-300');
+          const rollH = Math.random();
+          let mult = 1.15;
+          if (rollH < 0.12 && red.tech.elbow >= 74) {
+            rAct = 'spinElbow'; mult = 1.48; zoom = 1.16;
+            strikeCallout = `⚡ ${red.name.split(' ')[0].toUpperCase()} • SPINNING ELBOW!`;
+            if (!instant) addPlayLog(`R${liveSim.round}: ⚡ ${red.name} unleashes a 360° SPINNING BACK ELBOW!`, 'text-amber-400 font-bold');
+          } else if (rollH < 0.21 && red.tech.elbow >= 78) {
+            rAct = 'flyElbow'; mult = 1.55; zoom = 1.18;
+            strikeCallout = `🦅 ${red.name.split(' ')[0].toUpperCase()} • FLYING ELBOW!`;
+            if (!instant) addPlayLog(`R${liveSim.round}: 🦅 ${red.name} launches into the air with a FLYING ELBOW!`, 'text-amber-300 font-bold');
+          } else if (rollH < 0.40) {
+            rAct = 'highKick'; mult = 1.32;
+            strikeCallout = `${red.name.split(' ')[0].toUpperCase()} • HEAD KICK`;
+            if (!instant) addPlayLog(`R${liveSim.round}: ${red.name} whips a blistering high kick upstairs!`, 'text-red-300');
+          } else if (rollH < 0.62) {
+            rAct = 'hook';
+            strikeCallout = `${red.name.split(' ')[0].toUpperCase()} • POWER HOOK`;
+            if (!instant) addPlayLog(`R${liveSim.round}: ${red.name} catches ${blue.name} with a sharp hook!`, 'text-red-300');
+          } else if (rollH < 0.82) {
+            rAct = 'cross';
+            strikeCallout = `${red.name.split(' ')[0].toUpperCase()} • STRAIGHT CROSS`;
+            if (!instant) addPlayLog(`R${liveSim.round}: ${red.name} fires a laser straight cross down the pipe!`, 'text-red-300');
+          } else {
+            rAct = 'jab';
+            strikeCallout = `${red.name.split(' ')[0].toUpperCase()} • SNAP JAB`;
+            if (!instant) addPlayLog(`R${liveSim.round}: ${red.name} snaps a crisp jab into ${blue.name}'s guard!`, 'text-red-300');
+          }
+          bState.head = Math.max(0, bState.head - baseDmg * mult);
         }
         rState.landed += 1;
         liveSim.rRoundDmg += baseDmg;
-        rX = -0.35; bX = 0.65;
+        rX = -0.45; bX = 0.65;
         flash = { wx: 0.45, color: 'rgba(239,68,68,0.65)' };
         if (!instant) playSfx(180, 0.07, 'square', 0.05);
 
         if (bState.head <= 22 && Math.random() < 0.35) {
-          bState.kd += 1; bKd = true; zoom = 1.18; panX = 0.3;
+          bState.kd += 1; bKd = true; zoom = 1.24; panX = 0.35;
+          strikeCallout = `💥 KNOCKDOWN BY ${red.name.split(' ')[0].toUpperCase()}!`;
           addPlayLog(`💥 KNOCKDOWN! ${red.name} drops ${blue.name}!`, 'text-amber-400 font-extrabold');
           if (bState.head <= 8 || bState.kd >= 2) {
             finishFight(red, blue, `KO/TKO`, liveSim.round, instant);
@@ -2048,21 +2602,41 @@
       if (Math.random() < bHitChance) {
         const baseDmg = 3.3 + (blue.phys.koPower - 70) * 0.14 + Math.random() * 4.3;
         const tgt = Math.random();
-        if (tgt < 0.35) { rState.leg = Math.max(0, rState.leg - baseDmg * 1.2); bAct = 'kick'; }
-        else if (tgt < 0.65) { rState.body = Math.max(0, rState.body - baseDmg * 1.15); rState.cardio = Math.max(10, rState.cardio - 2); bAct = 'punch'; }
-        else { rState.head = Math.max(0, rState.head - baseDmg * 1.1); bAct = 'punch'; }
+        if (tgt < 0.32) {
+          rState.leg = Math.max(0, rState.leg - baseDmg * 1.2); bAct = 'lowKick';
+        } else if (tgt < 0.58) {
+          rState.body = Math.max(0, rState.body - baseDmg * 1.15); rState.cardio = Math.max(10, rState.cardio - 2);
+          bAct = Math.random() < 0.45 ? 'knee' : 'hook';
+        } else {
+          const rB = Math.random();
+          if (rB < 0.11 && blue.tech.elbow >= 75) { bAct = 'spinElbow'; if (!instant) addPlayLog(`R${liveSim.round}: ⚡ ${blue.name} counters with a SPINNING ELBOW!`, 'text-sky-300 font-bold'); }
+          else if (rB < 0.18 && blue.tech.elbow >= 80) { bAct = 'flyElbow'; if (!instant) addPlayLog(`R${liveSim.round}: 🦅 ${blue.name} leaps in with a FLYING ELBOW!`, 'text-sky-300 font-bold'); }
+          else if (rB < 0.38) bAct = 'highKick';
+          else if (rB < 0.65) bAct = 'cross';
+          else bAct = 'jab';
+          rState.head = Math.max(0, rState.head - baseDmg * (bAct === 'spinElbow' || bAct === 'flyElbow' ? 1.42 : 1.1));
+        }
         bState.landed += 1;
         liveSim.bRoundDmg += baseDmg;
-        bX = 0.35; rX = -0.65;
+        bX = 0.45; rX = -0.65;
         flash = { wx: -0.45, color: 'rgba(56,189,248,0.65)' };
 
         if (rState.head <= 22 && Math.random() < 0.32) {
-          rState.kd += 1; rKd = true; zoom = 1.18; panX = -0.3;
+          rState.kd += 1; rKd = true; zoom = 1.24; panX = -0.35;
+          strikeCallout = `💥 KNOCKDOWN BY ${blue.name.split(' ')[0].toUpperCase()}!`;
           addPlayLog(`💥 KNOCKDOWN! ${blue.name} drops ${red.name}!`, 'text-sky-400 font-extrabold');
           if (rState.head <= 8 || rState.kd >= 2) {
             finishFight(blue, red, `KO/TKO`, liveSim.round, instant);
             return;
           }
+        }
+      }
+
+      if (!instant) {
+        const sb = document.getElementById('arenaStrikeBadge');
+        if (sb) {
+          if (strikeCallout) { sb.textContent = strikeCallout; sb.classList.remove('hidden'); }
+          else if (bAct !== 'idle') { sb.textContent = `${blue.name.split(' ')[0].toUpperCase()} • ${bAct.replace(/([A-Z])/g, ' $1').toUpperCase()}`; sb.classList.remove('hidden'); }
         }
       }
 
@@ -2370,6 +2944,8 @@
       else { state.season += 1; state.eventIndex = 1; state.gp = null; }
 
       state.campWeek = 1;
+      state.campSessionsLeft = 2;
+      state.campStatGains = 0;
       state.fatigue = 0;
       state.weighInDone = false;
       state.weighInPenalty = { cardio: 0, chin: 0, missed: false };
@@ -2702,7 +3278,7 @@
       }
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== `tab-${tabName}`));
-      if (tabName === 'arena') syncArenaHeader();
+      if (tabName === 'arena') { syncArenaHeader(); setTimeout(resizeThreeArena, 20); }
       if (tabName === 'gp') renderGpTab();
       if (tabName === 'scout') renderScoutTab();
       if (tabName === 'history') renderHistoryTab();
