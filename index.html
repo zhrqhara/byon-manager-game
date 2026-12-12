@@ -75,6 +75,8 @@
           <span id="hudBudget" class="font-bold text-emerald-400 mono">$45,000</span>
         </div>
 
+        <button id="btnExportSave" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-[11px] font-bold text-sky-300" title="Export Save (.json)">💾 Export</button>
+        <label class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-[11px] font-bold text-emerald-300 cursor-pointer" title="Import Save (.json)">📂 Import<input id="inputImportSave" type="file" accept=".json,application/json" class="hidden" /></label>
         <button id="btnToggleSound" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-semibold text-slate-300" title="Toggle Sound">🔊</button>
         <button id="btnOpenReset" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-red-950/60 border border-slate-800 hover:border-red-700/60 text-xs font-bold text-red-400">New Career</button>
       </div>
@@ -87,6 +89,7 @@
       <button type="button" data-tab="arena" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 bg-slate-900/90 hover:bg-slate-800 whitespace-nowrap">3D Matchday Arena</button>
       <button type="button" data-tab="gp" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 bg-slate-900/90 hover:bg-slate-800 whitespace-nowrap">World Grand Prix</button>
       <button type="button" data-tab="scout" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 bg-slate-900/90 hover:bg-slate-800 whitespace-nowrap">Scout &amp; League Roster</button>
+      <button type="button" data-tab="inbox" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 bg-slate-900/90 hover:bg-slate-800 whitespace-nowrap flex items-center gap-1.5">Inbox <span id="inboxUnreadBadge" class="hidden px-1.5 py-0.2 rounded-full bg-red-500 text-white text-[10px] font-black">0</span></button>
       <button type="button" data-tab="history" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 bg-slate-900/90 hover:bg-slate-800 whitespace-nowrap">Career History &amp; Bio</button>
     </nav>
   </header>
@@ -335,6 +338,18 @@
             <option value="conserve">Conservative Defense</option>
           </select>
         </div>
+        <div class="sm:col-span-3 pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-1 min-w-[220px]">
+            <label class="text-[10px] uppercase font-bold text-amber-400 whitespace-nowrap">Opposition Instruction:</label>
+            <select id="tacOppInstr" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white">
+              <option value="none">Standard Scouting Plan (No Special Override)</option>
+              <option value="checkLow">🦵 Check Lead Low Kicks (-35% Opp Leg Dmg, +Counter)</option>
+              <option value="circleOut">🔄 Circle Away from Power Side (-25% Opp Head Kicks/Cross)</option>
+              <option value="clinchWall">🤼 Clinch Under Pressure (+Spear Knees, Slows Opp Tempo)</option>
+            </select>
+          </div>
+          <div id="arenaStanceBadge" class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-sky-300">Stance Matchup: —</div>
+        </div>
       </div>
 
       <!-- 3D RING CANVAS + LIMB DAMAGE HUD -->
@@ -380,6 +395,16 @@
                 <button type="button" data-advice="leg" class="advice-btn p-2.5 rounded-lg bg-amber-950/60 hover:bg-amber-900/70 border border-amber-700/60 text-xs font-bold text-amber-200">🦵 Chop Lead Leg (Low Kick Focus)</button>
                 <button type="button" data-advice="safe" class="advice-btn p-2.5 rounded-lg bg-sky-950/60 hover:bg-sky-900/70 border border-sky-700/60 text-xs font-bold text-sky-200">🛡️ Protect Lead (Counter + Conserve)</button>
               </div>
+            </div>
+          </div>
+
+          <!-- LIVE TOUCHLINE SHOUTS -->
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/70 px-3 py-2 rounded-lg border border-slate-800">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">Live Corner Shouts</span>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-shout="push" class="shout-btn px-2.5 py-1 rounded bg-red-950/70 hover:bg-red-900/80 border border-red-700/60 text-[11px] font-bold text-red-200 disabled:opacity-40">🔥 Push Forward!</button>
+              <button type="button" data-shout="guard" class="shout-btn px-2.5 py-1 rounded bg-sky-950/70 hover:bg-sky-900/80 border border-sky-700/60 text-[11px] font-bold text-sky-200 disabled:opacity-40">🛡️ Keep Guard High!</button>
+              <button type="button" data-shout="circle" class="shout-btn px-2.5 py-1 rounded bg-emerald-950/70 hover:bg-emerald-900/80 border border-emerald-700/60 text-[11px] font-bold text-emerald-200 disabled:opacity-40">🔄 Reset &amp; Circle!</button>
             </div>
           </div>
 
@@ -470,6 +495,11 @@
       </div>
     </section>
 
+    <!-- TAB 7: CENTRAL INBOX & PROMOTER CONFIDENCE -->
+    <section id="tab-inbox" class="tab-panel hidden space-y-5">
+      <div id="inboxContentBox" class="space-y-5"></div>
+    </section>
+
     <!-- TAB 6: CAREER HISTORY, BIOGRAPHY, PERSONA & RIVALRIES -->
     <section id="tab-history" class="tab-panel hidden space-y-5">
       <div id="historyContentBox" class="space-y-5"></div>
@@ -526,6 +556,42 @@
         <button id="btnCloseProfile" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white">Close ✕</button>
       </div>
       <div id="profileBodyBox" class="space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- CONTRACT NEGOTIATION MODAL -->
+  <div id="contractModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card-glass rounded-2xl max-w-md w-full p-5 space-y-4 border border-amber-500/40">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 id="negTitle" class="text-base font-black text-white">Contract Negotiation</h3>
+          <p id="negSub" class="text-[11px] text-slate-400">—</p>
+        </div>
+        <button id="btnCloseNeg" type="button" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
+      </div>
+      <div id="negBuyoutBox" class="hidden p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200"></div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <div class="flex justify-between mb-1"><span class="text-slate-300 font-semibold">Base Purse / Bout</span><span id="negPurseVal" class="mono font-bold text-emerald-400">$10,000</span></div>
+          <input id="negPurseSlider" type="range" min="5000" max="45000" step="500" class="w-full accent-amber-500" />
+        </div>
+        <div>
+          <div class="flex justify-between mb-1"><span class="text-slate-300 font-semibold">KO / Finish Bonus</span><span id="negKoVal" class="mono font-bold text-amber-400">$3,000</span></div>
+          <input id="negKoSlider" type="range" min="1000" max="15000" step="500" class="w-full accent-amber-500" />
+        </div>
+        <div>
+          <div class="flex justify-between mb-1"><span class="text-slate-300 font-semibold">Contract Term</span><span id="negTermVal" class="mono font-bold text-sky-400">3 Bouts</span></div>
+          <input id="negTermSlider" type="range" min="2" max="5" step="1" class="w-full accent-sky-500" />
+        </div>
+        <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-between">
+          <span class="text-slate-400">Agent Acceptance Chance</span>
+          <span id="negChanceVal" class="mono font-black text-emerald-400">85%</span>
+        </div>
+      </div>
+      <div class="flex gap-2 justify-end pt-1">
+        <button id="btnCancelNeg" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">Cancel</button>
+        <button id="btnSubmitNeg" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black">Offer Contract</button>
+      </div>
     </div>
   </div>
 
@@ -781,6 +847,32 @@
         campStatGains: 0,
         fatigue: 0,
         campLogs: ['Season 1 Week 1: Welcome to BYON 61kg! Train through Week 6 and pass Weigh-In for Fight Night.'],
+        inbox: [
+          {
+            id: 'msg_welcome_1', week: 1, season: 1, read: false, type: 'board',
+            from: 'BYON Combat Executive Board',
+            subject: 'Season 1 Mandate: Qualify for BYON World Grand Prix',
+            body: 'Welcome to the 61kg Lightweight Division. The board expects you to finish inside the Top 8 before Event 4 and maintain a disciplined weight cut at 61.0 kg. Strong finishes and media buzz will unlock higher sponsor tiers.',
+            action: null
+          },
+          {
+            id: 'msg_spar_1', week: 1, season: 1, read: false, type: 'sparring',
+            from: 'Jordan Top Team Matchmaker',
+            subject: 'Invitation: Technical Dutch Sparring Session',
+            body: 'We have an opening for a controlled technical sparring camp this week (+10 Morale & +$1,200 appearance fee). Interested?',
+            action: { kind: 'accept_spar', done: false, label: 'Accept Sparring (+Morale & $1,200)' }
+          }
+        ],
+        promoterConfidence: 72,
+        boardTarget: 'Top 4 World GP',
+        scoutedIds: [],
+        hiredStaff: {
+          striking: { name: 'Coach Marcus Vance', role: 'Boxing & Footwork', level: 1, salary: 400 },
+          muaythai: { name: 'Kru Somchai', role: 'Muay Thai Padman', level: 1, salary: 450 },
+          physio: { name: 'Dr. Nadia Lim', role: 'Sports Physio', level: 1, salary: 350 },
+          nutrition: { name: 'Chef Malik', role: 'Weight Cut Nutritionist', level: 1, salary: 350 }
+        },
+        newgenCount: 0,
         weightCutStrategy: 'balanced',
         weighInDone: false,
         weighInPenalty: { cardio: 0, chin: 0, missed: false },
@@ -1207,6 +1299,9 @@
       const isChamp = state.beltHolderId === f.id;
       const isMine = f.id === state.activeFighterId;
       const koRate = f.wins > 0 ? Math.round((f.kos / f.wins) * 100) : 0;
+      const isScouted = inLeague || (state.scoutedIds && state.scoutedIds.includes(f.id));
+      const { ca, pa } = getFighterCaPa(f);
+      const starStr = (n) => '★'.repeat(Math.floor(n)) + (n % 1 >= 0.5 ? '½' : '') + '☆'.repeat(Math.max(0, 5 - Math.ceil(n)));
 
       document.getElementById('profileHeaderBox').innerHTML = `
         ${avatarHtml(f, 72)}
@@ -1219,7 +1314,9 @@
           <div class="text-xs text-slate-300 font-medium">"${f.nickname}" • ${f.style} • ${f.gym}</div>
           <div class="flex flex-wrap gap-2 text-[11px] text-slate-400">
             <span>Rank <strong class="text-amber-400">#${rank}</strong></span>
-            <span>• OVR <strong class="text-white">${f.ovr}</strong></span>
+            <span>• OVR <strong class="text-white">${isScouted ? f.ovr : `${Math.max(60, f.ovr - 4)}–${Math.min(95, f.ovr + 4)}`}</strong></span>
+            <span>• CA <strong class="text-amber-400">${starStr(ca)}</strong></span>
+            <span>• PA <strong class="text-sky-400">${starStr(pa)}</strong></span>
             <span>• Age <strong class="text-white">${f.age}</strong></span>
             <span>• ${f.heightCm}cm / Reach ${f.reachCm}cm</span>
             <span>• ${f.stance}</span>
@@ -1233,7 +1330,8 @@
           <div class="space-y-1.5">
             ${Object.entries(labels).map(([k, lbl]) => {
               const v = obj[k] ?? 75;
-              return `<div class="flex items-center justify-between text-xs"><span class="text-slate-300">${lbl}</span><span class="mono text-[11px] font-bold px-2 py-0.5 rounded ${attrPillClass(v)}">${v}</span></div>`;
+              const disp = isScouted ? v : `${Math.max(58, v - 5)}–${Math.min(96, v + 4)}`;
+              return `<div class="flex items-center justify-between text-xs"><span class="text-slate-300">${lbl}</span><span class="mono text-[11px] font-bold px-2 py-0.5 rounded ${isScouted ? attrPillClass(v) : 'attr-pill-low'}">${disp}</span></div>`;
             }).join('')}
           </div>
         </div>
@@ -1266,7 +1364,17 @@
         ? f.achievements.map(a => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-[10px] font-bold text-amber-300">${a.icon} ${a.title}</span>`).join(' ')
         : '<span class="text-xs text-slate-500">No milestones unlocked yet</span>';
 
+      const radarSvg = renderRadarChartSvg(f, !isScouted);
       document.getElementById('profileBodyBox').innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center bg-slate-900/60 border border-slate-800 rounded-xl p-3">
+          <div class="md:col-span-5 flex justify-center">${radarSvg}</div>
+          <div class="md:col-span-7 space-y-1.5 text-xs">
+            <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-400">${isScouted ? 'Full Scouting Dossier' : 'Fog of War (Partial Report)'}</div>
+            <p class="text-slate-300">${isScouted ? f.scoutNote : 'Exact attributes and tactical weaknesses are masked. Send a Scout from the Roster tab to reveal full numbers.'}</p>
+            <div class="text-[11px] text-rose-300"><strong>Weakness:</strong> ${isScouted ? f.weakness : 'Unknown — requires Scouting Mission'}</div>
+            ${!isScouted ? `<button type="button" onclick="scoutPoolFighter('${f.id}');openFighterProfile('${f.id}');" class="mt-1 px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-[11px]">🔍 Scout Full Report ($900)</button>` : ''}
+          </div>
+        </div>
         <div class="p-3.5 rounded-xl bg-gradient-to-br from-slate-900 to-slate-950 border border-amber-500/30 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">Dynamic Fighter Biography</span>
@@ -1583,24 +1691,33 @@
 
       document.getElementById('campLogsList').innerHTML = state.campLogs.map(l => `<div>• ${l}</div>`).join('');
 
-      const facMeta = [
-        { key: 'strikingCoach', name: 'Striking Coach', desc: 'Boosts Technical drills & corner accuracy' },
-        { key: 'scCoach', name: 'S&C Coach', desc: 'Boosts Cardio & reduces camp fatigue' },
-        { key: 'nutritionist', name: 'Nutritionist', desc: 'Safer Weight Cut & better chin retention' },
-        { key: 'gymGear', name: 'Gym Equipment', desc: 'Raises weekly Sponsor income & Morale' }
+      if (!state.hiredStaff) {
+        state.hiredStaff = {
+          striking: { name: 'Coach Marcus Vance', role: 'Boxing & Footwork', level: 1, salary: 400 },
+          muaythai: { name: 'Kru Somchai', role: 'Muay Thai Padman', level: 1, salary: 450 },
+          physio: { name: 'Dr. Nadia Lim', role: 'Sports Physio', level: 1, salary: 350 },
+          nutrition: { name: 'Chef Malik', role: 'Weight Cut Nutritionist', level: 1, salary: 350 }
+        };
+      }
+      const staffMeta = [
+        { key: 'striking', facKey: 'strikingCoach', bonus: '+Boxing & Corner Accuracy' },
+        { key: 'muaythai', facKey: 'gymGear', bonus: '+Elbows/Kicks & Sponsor Appeal' },
+        { key: 'physio', facKey: 'scCoach', bonus: '-Camp Fatigue & +Cardio' },
+        { key: 'nutrition', facKey: 'nutritionist', bonus: 'Safer 61.0kg Cut & Chin Retention' }
       ];
       document.getElementById('campSponsorBadge').textContent = `Sponsor: +$${state.sponsor.weeklyIncome.toLocaleString()}/wk`;
-      document.getElementById('campFacilitiesList').innerHTML = facMeta.map(m => {
-        const lvl = state.facilities[m.key];
-        const cost = lvl * 6000;
+      document.getElementById('campFacilitiesList').innerHTML = staffMeta.map(m => {
+        const st = state.hiredStaff[m.key];
+        const lvl = st.level;
+        const cost = lvl * 5500;
         return `
           <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-between gap-2">
             <div>
-              <div class="text-xs font-bold text-white">${m.name} <span class="text-amber-400">Lv.${lvl}</span></div>
-              <div class="text-[10px] text-slate-400">${m.desc}</div>
+              <div class="text-xs font-bold text-white">${st.name} <span class="text-amber-400">★${lvl}</span></div>
+              <div class="text-[10px] text-slate-400">${st.role} • ${m.bonus} ($${st.salary}/wk)</div>
             </div>
-            <button type="button" onclick="upgradeFacility('${m.key}')" ${lvl >= 5 ? 'disabled' : ''} class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-[11px] font-bold text-emerald-400 shrink-0">
-              ${lvl >= 5 ? 'MAX' : `$${cost.toLocaleString()}`}
+            <button type="button" onclick="upgradeNamedStaff('${m.key}','${m.facKey}')" ${lvl >= 5 ? 'disabled' : ''} class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-[11px] font-bold text-emerald-400 shrink-0">
+              ${lvl >= 5 ? 'ELITE' : `Retain $${cost.toLocaleString()}`}
             </button>
           </div>
         `;
@@ -2820,13 +2937,25 @@
       };
       const bState = { head: 100, body: 100, leg: 100, cardio: 100, landed: 0, kd: 0 };
 
+      const openStance = red.stance !== blue.stance;
+      const stanceEl = document.getElementById('arenaStanceBadge');
+      if (stanceEl) stanceEl.textContent = openStance ? `Open Stance (${red.stance} vs ${blue.stance})` : `Closed Stance (${red.stance} vs ${blue.stance})`;
+
       liveSim = {
         red, blue, officialBout, isOfficial: !sparringMode,
         maxRounds, round: 1, secLeft: 180,
         rState, bState, roundsData: [],
         rRoundDmg: 0, bRoundDmg: 0,
+        openStance,
+        shoutMod: { atk: 0, def: 0, expiresAt: 0 },
+        compubox: {
+          r: { thrown: 0, landed: 0, head: 0, body: 0, leg: 0, sig: 0 },
+          b: { thrown: 0, landed: 0, head: 0, body: 0, leg: 0, sig: 0 },
+          momentum: []
+        },
         finished: false, timer: null
       };
+      document.querySelectorAll('.shout-btn').forEach(b => b.disabled = !liveMode);
 
       updateLimbHud(rState, bState);
       renderScorecardTable([]);
@@ -2868,8 +2997,15 @@
       rState.cardio = Math.max(15, rState.cardio - (tacTempo === 'high' ? 2.1 : (tacTempo === 'conserve' ? 0.9 : 1.4)));
       bState.cardio = Math.max(15, bState.cardio - 1.4);
 
-      const rHitChance = 0.42 + (rPower - blue.tech.guard) * 0.006 + (tacRange === 'pressure' ? 0.04 : 0);
-      const bHitChance = 0.40 + (bPower - red.tech.guard) * 0.006;
+      const oppInstr = document.getElementById('tacOppInstr') ? document.getElementById('tacOppInstr').value : 'none';
+      const nowMs = Date.now();
+      const shoutAtk = (liveSim.shoutMod && nowMs < liveSim.shoutMod.expiresAt) ? liveSim.shoutMod.atk : 0;
+      const shoutDef = (liveSim.shoutMod && nowMs < liveSim.shoutMod.expiresAt) ? liveSim.shoutMod.def : 0;
+      const openStanceBoost = liveSim.openStance ? 0.03 : 0;
+
+      const rHitChance = 0.42 + (rPower - blue.tech.guard) * 0.006 + (tacRange === 'pressure' ? 0.04 : 0) + shoutAtk + openStanceBoost;
+      const bHitChance = Math.max(0.15, 0.40 + (bPower - red.tech.guard) * 0.006 - shoutDef - (oppInstr === 'circleOut' ? 0.05 : 0) - (oppInstr === 'clinchWall' ? 0.04 : 0));
+      if (liveSim.compubox) { liveSim.compubox.r.thrown += 2; liveSim.compubox.b.thrown += 2; }
 
       let flash = null, rKd = false, bKd = false, rAct = 'idle', bAct = 'idle';
       let rX = -1.1, bX = 1.1, zoom = 1.0, panX = 0;
@@ -2926,6 +3062,13 @@
           bState.head = Math.max(0, bState.head - baseDmg * mult);
         }
         rState.landed += 1;
+        if (liveSim.compubox) {
+          liveSim.compubox.r.landed += 1;
+          if (tacTarget === 'leg') liveSim.compubox.r.leg += 1;
+          else if (tacTarget === 'body') liveSim.compubox.r.body += 1;
+          else liveSim.compubox.r.head += 1;
+          if (['spinElbow','flyElbow','highKick','hook'].includes(rAct)) liveSim.compubox.r.sig += 1;
+        }
         liveSim.rRoundDmg += baseDmg;
         rX = -0.45; bX = 0.65;
         flash = { wx: 0.45, color: 'rgba(239,68,68,0.65)' };
@@ -2960,6 +3103,16 @@
           rState.head = Math.max(0, rState.head - baseDmg * (bAct === 'spinElbow' || bAct === 'flyElbow' ? 1.42 : 1.1));
         }
         bState.landed += 1;
+        if (oppInstr === 'checkLow' && bAct === 'lowKick') {
+          rState.leg = Math.min(100, rState.leg + baseDmg * 0.42);
+        }
+        if (liveSim.compubox) {
+          liveSim.compubox.b.landed += 1;
+          if (bAct === 'lowKick') liveSim.compubox.b.leg += 1;
+          else if (bAct === 'knee') liveSim.compubox.b.body += 1;
+          else liveSim.compubox.b.head += 1;
+          if (['spinElbow','flyElbow','highKick','hook'].includes(bAct)) liveSim.compubox.b.sig += 1;
+        }
         liveSim.bRoundDmg += baseDmg;
         bX = 0.45; rX = -0.65;
         flash = { wx: -0.45, color: 'rgba(56,189,248,0.65)' };
@@ -3000,6 +3153,7 @@
         if (rKd) rPts = Math.max(8, rPts - 1);
 
         liveSim.roundsData.push({ round: liveSim.round, rPts, bPts, note });
+        if (liveSim.compubox) liveSim.compubox.momentum.push({ round: liveSim.round, diff: Math.round(diff) });
         if (!instant) renderScorecardTable(liveSim.roundsData);
 
         if (liveSim.round >= liveSim.maxRounds) {
@@ -3084,6 +3238,19 @@
           <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800"><span class="text-[10px] text-slate-400 block">Updated Rank</span><span class="font-extrabold text-amber-400 mono">#${getFighterRank(myF.id)}</span></div>
           <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800"><span class="text-[10px] text-slate-400 block">Medical Status</span><span class="font-extrabold ${myF.medicalWeeks>0?'text-red-400':'text-emerald-400'}">${myF.medicalWeeks>0?`Susp (${myF.medicalWeeks}w)`:'Fit'}</span></div>
         </div>
+        ${(liveSim && liveSim.compubox) ? `
+          <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3 space-y-2 text-xs">
+            <div class="text-[10px] font-extrabold uppercase text-amber-400">CompuBox &amp; Momentum Analytics</div>
+            <div class="grid grid-cols-3 gap-2 text-center text-[11px]">
+              <div class="font-bold text-red-400">${liveSim.red.name.split(' ')[0]}</div>
+              <div class="text-slate-400">Stat</div>
+              <div class="font-bold text-sky-400">${liveSim.blue.name.split(' ')[0]}</div>
+              <div class="mono text-white">${liveSim.compubox.r.landed}/${liveSim.compubox.r.thrown}</div><div class="text-slate-400">Total Landed</div><div class="mono text-white">${liveSim.compubox.b.landed}/${liveSim.compubox.b.thrown}</div>
+              <div class="mono text-amber-300">${liveSim.compubox.r.sig}</div><div class="text-slate-400">Sig. Strikes</div><div class="mono text-amber-300">${liveSim.compubox.b.sig}</div>
+              <div class="mono text-slate-200">${liveSim.compubox.r.head}/${liveSim.compubox.r.body}/${liveSim.compubox.r.leg}</div><div class="text-slate-400">Head / Body / Leg</div><div class="mono text-slate-200">${liveSim.compubox.b.head}/${liveSim.compubox.b.body}/${liveSim.compubox.b.leg}</div>
+            </div>
+          </div>
+        ` : ''}
         <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-3 space-y-1">
           <div class="text-[10px] font-extrabold uppercase text-slate-400 mb-1">Full Event Card Results</div>
           ${cardRecapHtml}
@@ -3284,7 +3451,44 @@
       });
 
       if (state.eventIndex < 4) state.eventIndex += 1;
-      else { state.season += 1; state.eventIndex = 1; state.gp = null; }
+      else {
+        state.season += 1; state.eventIndex = 1; state.gp = null;
+        state.fighters.forEach(f => {
+          f.age = (f.age || 24) + 1;
+          if (f.id !== state.activeFighterId) {
+            if (f.age <= 25) { f.phys.speed = Math.min(96, f.phys.speed + 1); f.tech.guard = Math.min(95, f.tech.guard + 1); }
+            if (f.age >= 33) { f.phys.speed = Math.max(60, f.phys.speed - 2); f.phys.cardio = Math.max(60, f.phys.cardio - 2); }
+            f.ovr = calcOvr(f);
+          }
+        });
+        state.newgenCount = (state.newgenCount || 0) + 1;
+        const ngNames = ['Zaki "Thunder" Hakim', 'Sora Takahashi', 'Somchai Jr. Lukmakamwan', 'Bima Pratama', 'Lucas Moreau'];
+        const ngCountries = ['Malaysia', 'Japan', 'Thailand', 'Indonesia', 'France'];
+        const ngIdx = (state.newgenCount - 1) % ngNames.length;
+        const ngId = `newgen_${state.season}_${state.newgenCount}`;
+        if (!SCOUT_POOL_FIGHTERS.some(x => x.id === ngId)) {
+          SCOUT_POOL_FIGHTERS.unshift({
+            id: ngId, name: ngNames[ngIdx], nickname: 'Newgen Prospect', country: ngCountries[ngIdx],
+            age: 19, heightCm: 173, reachCm: 176, stance: ngIdx % 2 === 0 ? 'Orthodox' : 'Southpaw',
+            style: 'Muay Femur', gym: 'BYON Amateur Academy', preferredTarget: 'Head & Leg',
+            signatureMove: 'Rising Switch Kick', promoGroup: 'BYON', promoLabel: 'BYON Newgen',
+            contractType: 'Free Agent', signFee: 0, ovr: 74, walkWeight: 63.8, purse: 6500, koBonus: 2500,
+            scoutNote: '19-year-old amateur sensation promoted from IFMA/BYON Youth Trials with elite 5-star potential.',
+            weakness: 'Lacks 5-round championship experience.',
+            tech: { jab: 75, cross: 74, lowKick: 77, knee: 75, clinch: 72, guard: 74 },
+            phys: { koPower: 75, cardio: 79, chin: 74, legCond: 76, speed: 82 },
+            ment: { fightIq: 74, composure: 72, heart: 80, aggression: 78 }
+          });
+        }
+        if (!Array.isArray(state.inbox)) state.inbox = [];
+        state.inbox.push({
+          id: `msg_s${state.season}`, week: 1, season: state.season, read: false, type: 'board',
+          from: 'BYON Combat Executive Board',
+          subject: `Season ${state.season} Kickoff & Newgen Scouting Alert`,
+          body: `New season underway! Amateur prospect ${ngNames[ngIdx]} (Age 19) has entered the 61kg Scout Pool. Maintain Promoter Confidence to unlock premium sponsorships.`,
+          action: null
+        });
+      }
 
       state.campWeek = 1;
       state.campSessionsLeft = 2;
@@ -3536,37 +3740,41 @@
       }
 
       poolGrid.innerHTML = filtered.map(s => {
+        const scouted = isFighterScouted(s.id);
+        const { ca, pa } = getFighterCaPa(s);
         const badgeCls = s.contractType === 'Free Agent'
           ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
           : (s.promoGroup === 'ONE_CONTRACT'
             ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
             : 'bg-sky-500/15 text-sky-300 border-sky-500/30');
         const purseTxt = `$${s.purse.toLocaleString()}/bout`;
+        const ovrTxt = scouted ? `OVR ${s.ovr}` : `OVR ${Math.max(60, s.ovr - 4)}–${Math.min(95, s.ovr + 4)}`;
         return `
           <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-700/80 flex flex-col justify-between gap-2.5">
             <div class="flex items-center gap-3">
               ${avatarHtml(s, 46)}
               <div class="min-w-0 flex-1">
                 <div class="text-xs font-extrabold text-white truncate">${FLAG_MAP[s.country]||''} ${s.name}</div>
-                <div class="text-[11px] text-amber-400 font-semibold">${s.style} • OVR ${s.ovr}</div>
-                <div class="text-[10px] text-slate-400">${s.promoLabel} • ${s.stance}</div>
+                <div class="text-[11px] text-amber-400 font-semibold">${s.style} • ${ovrTxt}</div>
+                <div class="text-[10px] text-slate-400">${s.promoLabel} • CA ${ca}★ / PA ${pa}★</div>
               </div>
             </div>
             <div class="flex items-center justify-between text-[10px]">
               <span class="px-2 py-0.5 rounded border font-bold ${badgeCls}">${s.contractType}</span>
               <span class="mono font-bold text-emerald-300">Purse: ${purseTxt}</span>
             </div>
-            <p class="text-[11px] text-slate-300 line-clamp-2">${s.scoutNote}</p>
-            <div class="flex gap-2">
-              <button type="button" onclick="openFighterProfile('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200">Profile</button>
-              <button type="button" onclick="addFighterToLeague('${s.id}')" class="flex-1 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-extrabold">+ Add to League</button>
+            <p class="text-[11px] text-slate-300 line-clamp-2">${scouted ? s.scoutNote : '🔒 Fog of War: Scout this fighter to reveal exact stats, strengths & weaknesses.'}</p>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="openFighterProfile('${s.id}')" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200">Profile</button>
+              ${!scouted ? `<button type="button" onclick="scoutPoolFighter('${s.id}')" class="px-2 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-[11px] font-bold text-sky-300">🔍 $900</button>` : ''}
+              <button type="button" onclick="openContractModal('${s.id}')" class="flex-1 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-extrabold">Negotiate &amp; Sign</button>
             </div>
           </div>
         `;
       }).join('');
     }
 
-    window.addFighterToLeague = function(id) {
+    window.addFighterToLeague = function(id, customPurse, customKo) {
       if (matchdayLocked) { showToast('Cannot modify league during Matchday Lock!'); return; }
       if (state.fighters.some(x => x.id === id)) return;
       const tpl = SCOUT_POOL_FIGHTERS.find(x => x.id === id);
@@ -3584,6 +3792,8 @@
         streak: 0, form: [], history: [],
         rankPoints: 1000 + (tpl.ovr - 70) * 12
       };
+      if (customPurse) newFighter.purse = customPurse;
+      if (customKo) newFighter.koBonus = customKo;
       initFighterProfileFields(newFighter);
       state.fighters.push(newFighter);
       if (state.currentCard && !state.currentCard.completed && state.currentCard.type !== 'GRAND_PRIX') {
@@ -3614,6 +3824,237 @@
     // =========================================================================
     // TAB ROUTING & BOOTSTRAP
     // =========================================================================
+    // =========================================================================
+    // FM PC SYSTEMS: FOG OF WAR, CA/PA, RADAR SVG, NAMED STAFF, INBOX, CONTRACTS & SAVE JSON
+    // =========================================================================
+    function isFighterScouted(id) {
+      if (state.fighters.some(x => x.id === id)) return true;
+      return Array.isArray(state.scoutedIds) && state.scoutedIds.includes(id);
+    }
+
+    function getFighterCaPa(f) {
+      const ca = Math.max(1.5, Math.min(5.0, Math.round(((f.ovr - 62) / 6) * 2) / 2));
+      const ageRoom = f.age <= 22 ? 1.5 : (f.age <= 26 ? 1.0 : (f.age <= 30 ? 0.5 : 0));
+      const pa = Math.max(ca, Math.min(5.0, ca + ageRoom));
+      return { ca, pa };
+    }
+
+    function renderRadarChartSvg(f, isMasked) {
+      const boxing = Math.round((f.tech.jab + f.tech.cross) / 2);
+      const kicking = Math.round((f.tech.lowKick + f.phys.speed) / 2);
+      const clinch = Math.round((f.tech.knee + f.tech.clinch) / 2);
+      const defense = Math.round((f.tech.guard + f.phys.chin) / 2);
+      const phys = Math.round((f.phys.koPower + f.phys.cardio) / 2);
+      const iq = Math.round((f.ment.fightIq + f.ment.composure) / 2);
+      const vals = [boxing, kicking, clinch, defense, phys, iq].map(v => isMasked ? 74 : v);
+      const labels = ['Boxing', 'Kicking', 'Clinch', 'Defense', 'Power/Fit', 'Fight IQ'];
+      const cx = 100, cy = 96, r = 64;
+
+      const pt = (idx, scale) => {
+        const ang = (-Math.PI / 2) + (idx * Math.PI * 2 / 6);
+        return [cx + Math.cos(ang) * r * scale, cy + Math.sin(ang) * r * scale];
+      };
+
+      const gridRings = [0.4, 0.7, 1.0].map(sc => {
+        const pts = labels.map((_, i) => pt(i, sc).map(n => n.toFixed(1)).join(',')).join(' ');
+        return `<polygon points="${pts}" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="1" />`;
+      }).join('');
+
+      const polyPts = vals.map((v, i) => pt(i, Math.max(0.25, Math.min(1, (v - 45) / 52))).map(n => n.toFixed(1)).join(',')).join(' ');
+      const lbls = labels.map((l, i) => {
+        const [lx, ly] = pt(i, 1.24);
+        return `<text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle" fill="#cbd5e1" font-size="9" font-weight="700">${l}</text>`;
+      }).join('');
+
+      return `
+        <svg viewBox="0 0 200 195" class="w-44 h-44">
+          ${gridRings}
+          <polygon points="${polyPts}" fill="${isMasked ? 'rgba(148,163,184,0.25)' : 'rgba(245,158,11,0.34)'}" stroke="${isMasked ? '#94a3b8' : '#f59e0b'}" stroke-width="2" />
+          ${lbls}
+        </svg>
+      `;
+    }
+
+    window.scoutPoolFighter = function(id) {
+      if (isFighterScouted(id)) return;
+      if (state.budget < 900) { showToast('Need $900 to dispatch Scout!'); return; }
+      state.budget -= 900;
+      if (!Array.isArray(state.scoutedIds)) state.scoutedIds = [];
+      state.scoutedIds.push(id);
+      saveState();
+      renderAll();
+      showToast('🔍 Full Scouting Report unlocked!');
+    };
+
+    window.upgradeNamedStaff = function(staffKey, facKey) {
+      if (!state.hiredStaff || !state.hiredStaff[staffKey]) return;
+      const st = state.hiredStaff[staffKey];
+      if (st.level >= 5) return;
+      const cost = st.level * 5500;
+      if (state.budget < cost) { showToast('Insufficient gym funds!'); return; }
+      state.budget -= cost;
+      st.level += 1;
+      st.salary += 150;
+      if (state.facilities && facKey in state.facilities) state.facilities[facKey] = st.level;
+      if (staffKey === 'muaythai') state.sponsor.weeklyIncome += 600;
+      saveState();
+      renderAll();
+      showToast(`${st.name} promoted to ★${st.level}!`);
+    };
+
+    let activeNegFighterId = null;
+    window.openContractModal = function(id) {
+      if (matchdayLocked) { showToast('Cannot negotiate during Matchday Lock!'); return; }
+      const tpl = SCOUT_POOL_FIGHTERS.find(x => x.id === id);
+      if (!tpl) return;
+      activeNegFighterId = id;
+      const isOne = tpl.promoGroup === 'ONE_CONTRACT';
+      const buyout = isOne ? Math.round(tpl.purse * 0.45) : 0;
+
+      document.getElementById('negTitle').textContent = `Contract Table: ${tpl.name}`;
+      document.getElementById('negSub').textContent = `${tpl.promoLabel} • ${tpl.contractType} • ${tpl.style}`;
+      const buyEl = document.getElementById('negBuyoutBox');
+      if (buyout > 0) {
+        buyEl.textContent = `⚠️ ${tpl.promoLabel} Contract Release Fee: $${buyout.toLocaleString()} upfront buyout required on signing.`;
+        buyEl.classList.remove('hidden');
+      } else {
+        buyEl.classList.add('hidden');
+      }
+
+      const pSl = document.getElementById('negPurseSlider');
+      const kSl = document.getElementById('negKoSlider');
+      const tSl = document.getElementById('negTermSlider');
+      pSl.value = Math.min(45000, Math.max(5000, tpl.purse));
+      kSl.value = Math.min(15000, Math.max(1000, tpl.koBonus || 3000));
+      tSl.value = 3;
+      updateNegPreview();
+      document.getElementById('contractModal').classList.remove('hidden');
+    };
+
+    function updateNegPreview() {
+      const tpl = SCOUT_POOL_FIGHTERS.find(x => x.id === activeNegFighterId);
+      if (!tpl) return;
+      const p = Number(document.getElementById('negPurseSlider').value);
+      const k = Number(document.getElementById('negKoSlider').value);
+      const t = Number(document.getElementById('negTermSlider').value);
+      document.getElementById('negPurseVal').textContent = `$${p.toLocaleString()}`;
+      document.getElementById('negKoVal').textContent = `$${k.toLocaleString()}`;
+      document.getElementById('negTermVal').textContent = `${t} Bouts`;
+      const ratio = (p + k * 0.4) / Math.max(5000, tpl.purse + (tpl.koBonus || 3000) * 0.4);
+      const chance = Math.max(15, Math.min(99, Math.round(ratio * 82)));
+      const chEl = document.getElementById('negChanceVal');
+      chEl.textContent = `${chance}%`;
+      chEl.className = `mono font-black ${chance >= 75 ? 'text-emerald-400' : (chance >= 50 ? 'text-amber-400' : 'text-red-400')}`;
+    }
+
+    function submitContractOffer() {
+      const tpl = SCOUT_POOL_FIGHTERS.find(x => x.id === activeNegFighterId);
+      if (!tpl) return;
+      const p = Number(document.getElementById('negPurseSlider').value);
+      const k = Number(document.getElementById('negKoSlider').value);
+      const isOne = tpl.promoGroup === 'ONE_CONTRACT';
+      const buyout = isOne ? Math.round(tpl.purse * 0.45) : 0;
+      if (state.budget < buyout) { showToast(`Need $${buyout.toLocaleString()} buyout funds!`); return; }
+
+      const ratio = (p + k * 0.4) / Math.max(5000, tpl.purse + (tpl.koBonus || 3000) * 0.4);
+      const chance = Math.max(15, Math.min(99, Math.round(ratio * 82)));
+      if (Math.random() * 100 > chance) {
+        showToast(`${tpl.name}'s agent rejected the offer — raise Base Purse or KO Bonus!`);
+        return;
+      }
+
+      if (buyout > 0) state.budget -= buyout;
+      if (!Array.isArray(state.scoutedIds)) state.scoutedIds = [];
+      if (!state.scoutedIds.includes(tpl.id)) state.scoutedIds.push(tpl.id);
+      document.getElementById('contractModal').classList.add('hidden');
+      addFighterToLeague(tpl.id, p, k);
+    }
+
+    function renderInboxTab() {
+      if (!Array.isArray(state.inbox)) state.inbox = [];
+      if (typeof state.promoterConfidence !== 'number') state.promoterConfidence = 72;
+      const unread = state.inbox.filter(m => !m.read).length;
+      const badge = document.getElementById('inboxUnreadBadge');
+      if (badge) {
+        badge.textContent = unread;
+        badge.classList.toggle('hidden', unread === 0);
+      }
+
+      const box = document.getElementById('inboxContentBox');
+      if (!box) return;
+      const conf = state.promoterConfidence;
+      const confCol = conf >= 70 ? 'bg-emerald-500' : (conf >= 45 ? 'bg-amber-500' : 'bg-red-500');
+
+      box.innerHTML = `
+        <div class="card-glass rounded-xl p-4 grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+          <div>
+            <div class="text-[10px] font-bold uppercase text-amber-400">Promoter Board Expectations</div>
+            <div class="text-sm font-black text-white mt-0.5">${state.boardTarget || 'Qualify Top 8 for BYON World GP'}</div>
+            <div class="text-[11px] text-slate-400">Deliver exciting finishes &amp; make 61.0 kg weight to boost sponsor tiers.</div>
+          </div>
+          <div class="md:col-span-2 space-y-1.5">
+            <div class="flex justify-between text-xs font-bold">
+              <span class="text-slate-300">Promoter Confidence</span>
+              <span class="mono ${conf >= 70 ? 'text-emerald-400' : 'text-amber-400'}">${conf}%</span>
+            </div>
+            <div class="h-2.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+              <div class="h-full ${confCol}" style="width:${conf}%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-glass rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold text-white">Central Inbox (${state.inbox.length} Messages)</h2>
+            <button type="button" onclick="markAllInboxRead()" class="text-[11px] font-bold text-sky-400 hover:underline">Mark All Read</button>
+          </div>
+          <div class="space-y-2.5">
+            ${state.inbox.slice().reverse().map(m => `
+              <div class="p-3.5 rounded-xl bg-slate-900/90 border ${m.read ? 'border-slate-800' : 'border-amber-500/60'} space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    ${!m.read ? '<span class="w-2 h-2 rounded-full bg-amber-400"></span>' : ''}
+                    <span class="text-xs font-extrabold text-white">${m.subject}</span>
+                  </div>
+                  <span class="text-[10px] text-slate-400">S${m.season} • Wk${m.week} • ${m.from}</span>
+                </div>
+                <p class="text-xs text-slate-300">${m.body}</p>
+                <div class="flex gap-2">
+                  ${!m.read ? `<button type="button" onclick="readInboxMsg('${m.id}')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-300">Mark Read</button>` : ''}
+                  ${m.action && !m.action.done ? `<button type="button" onclick="execInboxAction('${m.id}')" class="px-3 py-1 rounded bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[10px] font-black">${m.action.label}</button>` : ''}
+                  ${m.action && m.action.done ? '<span class="text-[10px] font-bold text-emerald-400">✓ Completed</span>' : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    window.markAllInboxRead = function() {
+      state.inbox.forEach(m => m.read = true);
+      saveState(); renderInboxTab();
+    };
+    window.readInboxMsg = function(id) {
+      const m = state.inbox.find(x => x.id === id);
+      if (m) m.read = true;
+      saveState(); renderInboxTab();
+    };
+    window.execInboxAction = function(id) {
+      const m = state.inbox.find(x => x.id === id);
+      if (!m || !m.action || m.action.done) return;
+      m.read = true;
+      m.action.done = true;
+      if (m.action.kind === 'accept_spar') {
+        const f = getActiveFighter();
+        f.morale = Math.min(100, f.morale + 10);
+        f.hype = Math.min(100, f.hype + 6);
+        state.budget += 1200;
+        showToast('Sparring completed! +$1,200 & +10 Morale');
+      }
+      saveState(); renderAll();
+    };
+
     window.switchTab = function(tabName) {
       if (matchdayLocked && tabName !== 'arena') {
         showToast('🔒 Matchday Locked! Complete your 3D bout first.');
@@ -3624,6 +4065,7 @@
       if (tabName === 'arena') { syncArenaHeader(); setTimeout(resizeThreeArena, 20); }
       if (tabName === 'gp') renderGpTab();
       if (tabName === 'scout') renderScoutTab();
+      if (tabName === 'inbox') renderInboxTab();
       if (tabName === 'history') renderHistoryTab();
     };
 
@@ -3782,6 +4224,7 @@
       syncArenaHeader();
       renderGpTab();
       renderScoutTab();
+      renderInboxTab();
       renderHistoryTab();
     }
 
@@ -3823,6 +4266,61 @@
           pendingPostFightAdvance = null;
           fn();
         }
+      });
+
+      document.querySelectorAll('.shout-btn').forEach(btn => btn.addEventListener('click', () => {
+        if (!liveSim || liveSim.finished) return;
+        const sh = btn.dataset.shout;
+        if (sh === 'push') {
+          liveSim.shoutMod = { atk: 0.08, def: -0.03, expiresAt: Date.now() + 15000 };
+          addPlayLog('📢 CORNER SHOUT: "PUSH FORWARD! PRESSURE HIM NOW!"', 'text-red-400 font-bold');
+        } else if (sh === 'guard') {
+          liveSim.shoutMod = { atk: -0.02, def: 0.09, expiresAt: Date.now() + 15000 };
+          addPlayLog('📢 CORNER SHOUT: "KEEP YOUR GUARD HIGH & TIGHT!"', 'text-sky-400 font-bold');
+        } else {
+          liveSim.shoutMod = { atk: 0.03, def: 0.05, expiresAt: Date.now() + 15000 };
+          addPlayLog('📢 CORNER SHOUT: "RESET & CIRCLE OUT!"', 'text-emerald-400 font-bold');
+        }
+        document.querySelectorAll('.shout-btn').forEach(b => b.disabled = true);
+        setTimeout(() => { if (liveSim && !liveSim.finished) document.querySelectorAll('.shout-btn').forEach(b => b.disabled = false); }, 15000);
+      }));
+
+      ['negPurseSlider','negKoSlider','negTermSlider'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', updateNegPreview);
+      });
+      document.getElementById('btnCloseNeg').addEventListener('click', () => document.getElementById('contractModal').classList.add('hidden'));
+      document.getElementById('btnCancelNeg').addEventListener('click', () => document.getElementById('contractModal').classList.add('hidden'));
+      document.getElementById('btnSubmitNeg').addEventListener('click', submitContractOffer);
+
+      document.getElementById('btnExportSave').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `byon_61kg_save_s${state.season}_e${state.eventIndex}.json`;
+        a.click();
+        showToast('💾 Career Save exported (.json)!');
+      });
+
+      document.getElementById('inputImportSave').addEventListener('change', (ev) => {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (!parsed || !Array.isArray(parsed.fighters)) throw new Error('Invalid save');
+            state = parsed;
+            saveState();
+            populateSparringSelects();
+            renderAll();
+            showToast('📂 Career Save imported successfully!');
+          } catch (err) {
+            showToast('Invalid save file!');
+          }
+        };
+        reader.readAsText(file);
+        ev.target.value = '';
       });
 
       document.getElementById('btnToggleSound').addEventListener('click', () => {
