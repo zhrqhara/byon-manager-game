@@ -355,6 +355,22 @@
               <button type="button" data-cam="overhead" class="cam-btn px-2 py-0.5 rounded bg-slate-900/85 hover:bg-slate-800 text-slate-200 border border-slate-700/80 text-[10px] font-bold">Overhead</button>
             </div>
             <div id="arenaStrikeBadge" class="hidden absolute top-2.5 right-2.5 z-10 px-2.5 py-1 rounded-lg bg-slate-950/90 border border-amber-500/60 text-[11px] font-black tracking-wide text-amber-300 shadow-lg"></div>
+            <div class="pointer-events-none absolute bottom-2.5 left-2.5 right-2.5 z-10 flex items-end justify-between gap-2">
+              <div id="arenaHudRedCard" class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-slate-950/80 backdrop-blur border border-red-500/40 shadow">
+                <img id="arenaHudRedImg" src="" alt="" class="w-8 h-8 rounded-full object-cover border border-red-400 bg-slate-800" />
+                <div class="leading-tight">
+                  <div id="arenaHudRedTitle" class="text-[11px] font-extrabold text-white">Red Corner</div>
+                  <div id="arenaHudRedMeta" class="text-[9px] text-red-300">Muay Femur</div>
+                </div>
+              </div>
+              <div id="arenaHudBlueCard" class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-slate-950/80 backdrop-blur border border-sky-500/40 shadow text-right">
+                <div class="leading-tight">
+                  <div id="arenaHudBlueTitle" class="text-[11px] font-extrabold text-white">Blue Corner</div>
+                  <div id="arenaHudBlueMeta" class="text-[9px] text-sky-300">Pressure Fighter</div>
+                </div>
+                <img id="arenaHudBlueImg" src="" alt="" class="w-8 h-8 rounded-full object-cover border border-sky-400 bg-slate-800" />
+              </div>
+            </div>
             <!-- CORNER ADVICE OVERLAY -->
             <div id="cornerAdviceOverlay" class="hidden absolute inset-0 bg-slate-950/92 backdrop-blur-sm p-4 flex flex-col justify-center items-center text-center space-y-3">
               <div class="text-xs font-bold uppercase tracking-wider text-amber-400">Between-Round Corner Advice (<span id="cornerTimerText">15</span>s)</div>
@@ -1745,7 +1761,7 @@
     // 3D PERSPECTIVE RING & FIGHTER ENGINE (ZERO EXTERNAL DEPENDENCIES)
     // =========================================================================
     // =========================================================================
-    // REAL 3D WEBGL ARENA ENGINE (THREE.JS r128) + ARTICULATED HUMAN FIGHTERS
+    // REAL 3D WEBGL ARENA ENGINE (THREE.JS r128) + REAL FIGHTER LIKENESS & FEEL
     // =========================================================================
     const threeArena = {
       ready: false,
@@ -1756,15 +1772,168 @@
       camMode: 'broadcast',
       redRig: null,
       blueRig: null,
+      redFighterId: null,
+      blueFighterId: null,
       flashLight: null,
       shockRing: null,
       shockAge: 99,
+      particles: [],
+      camShake: 0,
+      hitStopT: 0,
       zoom: 1.0,
       panX: 0,
       lastTs: 0,
-      rState: { x: -1.35, z: 0.12, act: 'idle', actT: 0, dur: 0.42, kd: false, hitT: 0 },
-      bState: { x: 1.35, z: -0.12, act: 'idle', actT: 0, dur: 0.42, kd: false, hitT: 0 }
+      rState: { x: -1.35, z: 0.14, act: 'idle', actT: 0, dur: 0.42, kd: false, hitT: 0, blockT: 0 },
+      bState: { x: 1.35, z: -0.14, act: 'idle', actT: 0, dur: 0.42, kd: false, hitT: 0, blockT: 0 }
     };
+
+    function getFighter3DAppearance(fighter, isRed) {
+      const name = (fighter && fighter.name) || '';
+      const id = (fighter && fighter.id) || '';
+      const country = (fighter && fighter.country) || '';
+      const heightCm = (fighter && fighter.heightCm) || 174;
+
+      // Default regional skin & hair tones
+      let skinHex = 0xd69e6e;
+      let hairHex = 0x18181b;
+      let hairStyle = 'short';
+      let tattoos = false;
+      let beard = false;
+      let shortsHex = isRed ? 0x991b1b : 0x075985;
+      let trimHex = 0xf59e0b;
+
+      if (['France', 'Spain', 'Ireland', 'UK', 'Netherlands', 'Russia', 'Turkey'].includes(country)) {
+        skinHex = 0xe7bfa0;
+        hairHex = 0x292524;
+      } else if (['Japan', 'China', 'South Korea'].includes(country)) {
+        skinHex = 0xe8be9e;
+      } else if (['Thailand', 'Indonesia', 'Malaysia', 'Philippines'].includes(country)) {
+        skinHex = 0xcf9364;
+      } else if (['Morocco', 'Algeria', 'Iran'].includes(country)) {
+        skinHex = 0xc98e62;
+        beard = true;
+      }
+
+      // Specific likeness overrides for recognizable fighters
+      if (id === 'putra' || name.includes('Putra')) {
+        skinHex = 0xd39869; hairHex = 0x111827; hairStyle = 'parted'; shortsHex = isRed ? 0x111827 : 0x0f172a; trimHex = 0xfbbf24;
+      } else if (id === 'parra' || name.includes('Parra')) {
+        skinHex = 0xe5b899; hairHex = 0x3b2f2f; hairStyle = 'buzz'; beard = true; tattoos = true; shortsHex = isRed ? 0x7f1d1d : 0x1e3a8a;
+      } else if (id === 'seksan' || name.includes('Seksan')) {
+        skinHex = 0xc68658; hairHex = 0x171717; hairStyle = 'spiky'; tattoos = true; shortsHex = isRed ? 0xb91c1c : 0x0369a1;
+      } else if (id === 'nelson' || name.includes('Nelson')) {
+        skinHex = 0xb97a52; hairHex = 0x09090b; hairStyle = 'fade'; beard = true;
+      } else if (id === 'umar' || name.includes('Umar')) {
+        skinHex = 0xd1976a; hairHex = 0x18181b; hairStyle = 'parted';
+      } else if (id === 'kkcal' || name.includes('KKCAL')) {
+        skinHex = 0xc4865a; hairHex = 0x18181b; hairStyle = 'buzz';
+      } else if (id === 'kabilan' || name.includes('Kabilan')) {
+        skinHex = 0xb87b52; hairHex = 0x09090b; hairStyle = 'fade'; beard = true; tattoos = true;
+      } else if (name.includes('Omer') || name.includes('Ömer')) {
+        skinHex = 0xe2b493; hairHex = 0x1f2937; hairStyle = 'fade'; beard = true;
+      } else if (name.includes('Qin')) {
+        skinHex = 0xe9c2a2; hairHex = 0xd9a74a; hairStyle = 'longTop'; // blonde top
+      } else if (name.includes('Ronal')) {
+        skinHex = 0xc88a5c; hairHex = 0x18181b; hairStyle = 'spiky';
+      } else if (name.includes('Takeru') || name.includes('Kento')) {
+        skinHex = 0xebc3a4; hairHex = 0x1c1917; hairStyle = 'longTop';
+      }
+
+      return {
+        skinHex, hairHex, hairStyle, tattoos, beard, shortsHex, trimHex,
+        heightScale: Math.max(0.92, Math.min(1.07, heightCm / 174))
+      };
+    }
+
+    function createFighterFaceTexture(fighter, skinHex) {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const g = c.getContext('2d');
+      const r = (skinHex >> 16) & 255;
+      const gr = (skinHex >> 8) & 255;
+      const b = skinHex & 255;
+      const skinCss = `rgb(${r},${gr},${b})`;
+      g.fillStyle = skinCss;
+      g.fillRect(0, 0, 256, 256);
+
+      // Subtle default facial shading (fallback while/if photo loads)
+      g.fillStyle = 'rgba(0,0,0,0.22)';
+      g.fillRect(78, 102, 34, 9);
+      g.fillRect(144, 102, 34, 9);
+      g.fillStyle = '#1e293b';
+      g.beginPath(); g.arc(95, 118, 6, 0, Math.PI * 2); g.arc(161, 118, 6, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = 'rgba(80,35,20,0.45)';
+      g.lineWidth = 5;
+      g.beginPath(); g.moveTo(108, 168); g.lineTo(148, 168); g.stroke();
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.anisotropy = 4;
+
+      const photoUrl = fighter ? (PHOTO_MAP[fighter.name] || '') : '';
+      if (photoUrl) {
+        const img = new Image();
+        if (!photoUrl.startsWith('data:')) img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          try {
+            g.fillStyle = skinCss;
+            g.fillRect(0, 0, 256, 256);
+            g.save();
+            // Soft oval mask so the real face blends cleanly into the 3D head
+            g.beginPath();
+            g.ellipse(128, 128, 92, 112, 0, 0, Math.PI * 2);
+            g.clip();
+            const scale = Math.max(220 / img.width, 240 / img.height);
+            const dw = img.width * scale;
+            const dh = img.height * scale;
+            g.drawImage(img, (256 - dw) / 2, (256 - dh) / 2 + 12, dw, dh);
+            g.restore();
+
+            // Feather edge into skin color
+            const edge = g.createRadialGradient(128, 128, 64, 128, 128, 118);
+            edge.addColorStop(0, 'rgba(0,0,0,0)');
+            edge.addColorStop(1, skinCss);
+            g.fillStyle = edge;
+            g.fillRect(0, 0, 256, 256);
+            tex.needsUpdate = true;
+          } catch (e) { /* CORS fallback keeps drawn face */ }
+        };
+        img.src = photoUrl;
+      }
+      return tex;
+    }
+
+    function createSkinTexture(skinHex, hasTattoos) {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const g = c.getContext('2d');
+      const r = (skinHex >> 16) & 255;
+      const gr = (skinHex >> 8) & 255;
+      const b = skinHex & 255;
+      g.fillStyle = `rgb(${r},${gr},${b})`;
+      g.fillRect(0, 0, 256, 256);
+
+      // Subtle muscle tone shading
+      const shade = g.createLinearGradient(0, 0, 0, 256);
+      shade.addColorStop(0, 'rgba(255,255,255,0.08)');
+      shade.addColorStop(0.5, 'rgba(0,0,0,0)');
+      shade.addColorStop(1, 'rgba(0,0,0,0.14)');
+      g.fillStyle = shade;
+      g.fillRect(0, 0, 256, 256);
+
+      if (hasTattoos) {
+        g.strokeStyle = 'rgba(15, 23, 42, 0.55)';
+        g.fillStyle = 'rgba(15, 23, 42, 0.42)';
+        g.lineWidth = 4;
+        for (let i = 0; i < 10; i++) {
+          g.beginPath();
+          g.arc(36 + (i * 22) % 180, 48 + (i * 31) % 150, 12 + (i % 3) * 5, 0, Math.PI * 1.6);
+          g.stroke();
+        }
+        g.fillRect(28, 70, 52, 22);
+        g.fillRect(172, 65, 48, 26);
+      }
+      return new THREE.CanvasTexture(c);
+    }
 
     function createRingMatTexture() {
       const c = document.createElement('canvas');
@@ -1777,7 +1946,6 @@
       g.fillStyle = grad;
       g.fillRect(0, 0, 512, 512);
 
-      // Subtle canvas weave grid
       g.strokeStyle = 'rgba(255,255,255,0.03)';
       g.lineWidth = 1;
       for (let i = 0; i < 512; i += 16) {
@@ -1785,16 +1953,14 @@
         g.beginPath(); g.moveTo(0, i); g.lineTo(512, i); g.stroke();
       }
 
-      // Outer ring boundary line
-      g.strokeStyle = 'rgba(245, 158, 11, 0.35)';
+      g.strokeStyle = 'rgba(245, 158, 11, 0.38)';
       g.lineWidth = 6;
       g.strokeRect(22, 22, 468, 468);
 
-      // Center BYON 61KG emblem
       g.strokeStyle = 'rgba(245, 158, 11, 0.55)';
       g.lineWidth = 8;
       g.beginPath(); g.arc(256, 256, 94, 0, Math.PI * 2); g.stroke();
-      g.strokeStyle = 'rgba(248, 250, 242, 0.2)';
+      g.strokeStyle = 'rgba(248, 250, 252, 0.2)';
       g.lineWidth = 2;
       g.beginPath(); g.arc(256, 256, 78, 0, Math.PI * 2); g.stroke();
 
@@ -1811,43 +1977,53 @@
       return tex;
     }
 
-    function buildFighterRig(cornerHex, skinHex, hairHex, shortsHex) {
+    function buildFighterRig(fighter, isRed) {
+      const cornerHex = isRed ? 0xef4444 : 0x38bdf8;
+      const app = getFighter3DAppearance(fighter, isRed);
       const root = new THREE.Group();
-      const skinMat = new THREE.MeshStandardMaterial({ color: skinHex, roughness: 0.55, metalness: 0.05 });
-      const shortsMat = new THREE.MeshStandardMaterial({ color: shortsHex, roughness: 0.45, metalness: 0.1 });
-      const trimMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.35, metalness: 0.3 });
-      const gloveMat = new THREE.MeshStandardMaterial({ color: cornerHex, roughness: 0.35, metalness: 0.15 });
-      const hairMat = new THREE.MeshStandardMaterial({ color: hairHex, roughness: 0.75 });
-      const tapeMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.6 });
+      root.scale.setScalar(app.heightScale);
 
-      // Shadow disc on mat
-      const shadowGeo = new THREE.CircleGeometry(0.42, 24);
-      const shadowMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.45 });
+      const skinTex = createSkinTexture(app.skinHex, app.tattoos);
+      const skinMat = new THREE.MeshStandardMaterial({ map: skinTex, roughness: 0.48, metalness: 0.06 });
+      const plainSkinMat = new THREE.MeshStandardMaterial({ color: app.skinHex, roughness: 0.48, metalness: 0.06 });
+      const faceTex = createFighterFaceTexture(fighter, app.skinHex);
+      const faceMat = new THREE.MeshStandardMaterial({ map: faceTex, roughness: 0.52, metalness: 0.03 });
+      const shortsMat = new THREE.MeshStandardMaterial({ color: app.shortsHex, roughness: 0.42, metalness: 0.12 });
+      const trimMat = new THREE.MeshStandardMaterial({ color: app.trimHex, roughness: 0.35, metalness: 0.35 });
+      const gloveMat = new THREE.MeshStandardMaterial({ color: cornerHex, roughness: 0.32, metalness: 0.18 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: app.hairHex, roughness: 0.78 });
+      const tapeMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.65 });
+
+      const shadowGeo = new THREE.CircleGeometry(0.44, 24);
+      const shadowMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.46 });
       const shadow = new THREE.Mesh(shadowGeo, shadowMat);
       shadow.rotation.x = -Math.PI / 2;
       shadow.position.y = 0.02;
       root.add(shadow);
 
-      // Pelvis (center of mass at ~0.92m)
+      // Pelvis
       const pelvis = new THREE.Group();
       pelvis.position.y = 0.92;
       root.add(pelvis);
 
-      const shortsMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.21, 0.24, 14), shortsMat);
+      const shortsMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.215, 0.25, 16), shortsMat);
+      shortsMesh.scale.set(1.06, 1, 0.88);
       shortsMesh.castShadow = true;
       pelvis.add(shortsMesh);
 
-      const beltMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.195, 0.195, 0.06, 14), trimMat);
+      const beltMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.195, 0.195, 0.065, 16), trimMat);
+      beltMesh.scale.set(1.06, 1, 0.88);
       beltMesh.position.y = 0.11;
       pelvis.add(beltMesh);
 
-      // Spine + Chest
+      // Spine + Sculpted Core & Chest
       const spine = new THREE.Group();
       spine.position.y = 0.12;
       pelvis.add(spine);
 
-      const absMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.16, 0.24, 14), skinMat);
+      const absMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.158, 0.24, 14), skinMat);
       absMesh.position.y = 0.12;
+      absMesh.scale.set(1.04, 1, 0.82);
       absMesh.castShadow = true;
       spine.add(absMesh);
 
@@ -1855,18 +2031,26 @@
       chest.position.y = 0.25;
       spine.add(chest);
 
-      const torsoMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.175, 0.28, 14), skinMat);
+      const torsoMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.225, 0.175, 0.28, 16), skinMat);
       torsoMesh.position.y = 0.12;
-      torsoMesh.scale.set(1.12, 1, 0.82);
+      torsoMesh.scale.set(1.14, 1, 0.82);
       torsoMesh.castShadow = true;
       chest.add(torsoMesh);
 
-      // Neck & Head
+      // Sculpted Pecs
+      [-0.085, 0.085].forEach(px => {
+        const pec = new THREE.Mesh(new THREE.SphereGeometry(0.088, 10, 10), plainSkinMat);
+        pec.scale.set(1.08, 0.78, 0.65);
+        pec.position.set(px, 0.17, 0.12);
+        chest.add(pec);
+      });
+
+      // Neck & Real-Face Head
       const neck = new THREE.Group();
       neck.position.y = 0.28;
       chest.add(neck);
 
-      const neckMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.075, 0.1, 10), skinMat);
+      const neckMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.078, 0.1, 10), plainSkinMat);
       neckMesh.position.y = 0.04;
       neck.add(neckMesh);
 
@@ -1874,27 +2058,63 @@
       head.position.y = 0.12;
       neck.add(head);
 
-      const skull = new THREE.Mesh(new THREE.SphereGeometry(0.135, 16, 14), skinMat);
-      skull.scale.set(0.92, 1.08, 0.98);
-      skull.position.y = 0.09;
+      const skull = new THREE.Mesh(new THREE.SphereGeometry(0.132, 18, 16), plainSkinMat);
+      skull.scale.set(0.92, 1.08, 0.96);
+      skull.position.y = 0.095;
       skull.castShadow = true;
       head.add(skull);
 
-      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.138, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat);
-      hair.scale.set(0.94, 1.08, 1.0);
-      hair.position.set(0, 0.105, -0.015);
-      head.add(hair);
+      // Front 3D curved faceplate with fighter's real photo texture
+      const facePlane = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.128, 0.118, 0.21, 16, 1, true, -Math.PI * 0.34, Math.PI * 0.68),
+        faceMat
+      );
+      facePlane.position.set(0, 0.095, 0.012);
+      head.add(facePlane);
 
-      // Arm builder (side = -1 left, +1 right)
+      // Hair style sculpting
+      if (app.hairStyle === 'spiky') {
+        const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.136, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.52), hairMat);
+        hairCap.scale.set(0.95, 1.12, 1.0);
+        hairCap.position.set(0, 0.11, -0.015);
+        head.add(hairCap);
+        for (let i = -2; i <= 2; i++) {
+          const spike = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.075, 6), hairMat);
+          spike.position.set(i * 0.032, 0.24, 0.01);
+          spike.rotation.z = -i * 0.16;
+          head.add(spike);
+        }
+      } else if (app.hairStyle === 'longTop') {
+        const hairTop = new THREE.Mesh(new THREE.SphereGeometry(0.138, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat);
+        hairTop.scale.set(0.98, 1.15, 1.05);
+        hairTop.position.set(0, 0.125, -0.005);
+        head.add(hairTop);
+      } else {
+        const hair = new THREE.Mesh(new THREE.SphereGeometry(0.136, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.52), hairMat);
+        hair.scale.set(0.94, 1.06, 0.99);
+        hair.position.set(0, 0.105, -0.015);
+        head.add(hair);
+      }
+
+      if (app.beard) {
+        const beardMesh = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.11, 0.085, 0.08, 12, 1, true, -Math.PI * 0.35, Math.PI * 0.7),
+          hairMat
+        );
+        beardMesh.position.set(0, 0.025, 0.016);
+        head.add(beardMesh);
+      }
+
+      // Arm builder
       function makeArm(side) {
         const shoulder = new THREE.Group();
-        shoulder.position.set(side * 0.26, 0.22, 0);
+        shoulder.position.set(side * 0.265, 0.22, 0);
         chest.add(shoulder);
 
-        const delt = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 10), skinMat);
+        const delt = new THREE.Mesh(new THREE.SphereGeometry(0.082, 10, 10), skinMat);
         shoulder.add(delt);
 
-        const upperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.05, 0.28, 10), skinMat);
+        const upperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.052, 0.28, 10), skinMat);
         upperArm.position.y = -0.14;
         upperArm.castShadow = true;
         shoulder.add(upperArm);
@@ -1903,38 +2123,38 @@
         elbow.position.y = -0.28;
         shoulder.add(elbow);
 
-        const elbowJoint = new THREE.Mesh(new THREE.SphereGeometry(0.052, 8, 8), skinMat);
+        const elbowJoint = new THREE.Mesh(new THREE.SphereGeometry(0.052, 8, 8), plainSkinMat);
         elbow.add(elbowJoint);
 
-        const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.042, 0.25, 10), skinMat);
+        const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.042, 0.25, 10), skinMat);
         forearm.position.y = -0.125;
         forearm.castShadow = true;
         elbow.add(forearm);
 
-        const wrist = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.046, 0.06, 10), tapeMat);
-        wrist.position.y = -0.24;
-        elbow.add(wrist);
+        const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.05, 0.075, 10), tapeMat);
+        cuff.position.y = -0.245;
+        elbow.add(cuff);
 
-        const glove = new THREE.Mesh(new THREE.SphereGeometry(0.088, 12, 12), gloveMat);
-        glove.scale.set(0.95, 1.15, 1.05);
-        glove.position.y = -0.32;
+        const glove = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 12), gloveMat);
+        glove.scale.set(0.95, 1.18, 1.06);
+        glove.position.y = -0.325;
         glove.castShadow = true;
         elbow.add(glove);
 
         return { shoulder, elbow, glove };
       }
 
-      // Leg builder (side = -1 left, +1 right)
+      // Leg builder
       function makeLeg(side) {
         const hip = new THREE.Group();
-        hip.position.set(side * 0.12, -0.08, 0);
+        hip.position.set(side * 0.125, -0.08, 0);
         pelvis.add(hip);
 
-        const legShort = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.105, 0.2, 12), shortsMat);
+        const legShort = new THREE.Mesh(new THREE.CylinderGeometry(0.098, 0.112, 0.21, 12), shortsMat);
         legShort.position.y = -0.08;
         hip.add(legShort);
 
-        const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.062, 0.4, 10), skinMat);
+        const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.064, 0.4, 10), plainSkinMat);
         thigh.position.y = -0.22;
         thigh.castShadow = true;
         hip.add(thigh);
@@ -1943,20 +2163,20 @@
         knee.position.y = -0.42;
         hip.add(knee);
 
-        const kneeCap = new THREE.Mesh(new THREE.SphereGeometry(0.062, 10, 10), skinMat);
+        const kneeCap = new THREE.Mesh(new THREE.SphereGeometry(0.062, 10, 10), plainSkinMat);
         knee.add(kneeCap);
 
-        const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.044, 0.4, 10), skinMat);
+        const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.044, 0.4, 10), plainSkinMat);
         shin.position.y = -0.2;
         shin.castShadow = true;
         knee.add(shin);
 
-        const ankle = new THREE.Mesh(new THREE.CylinderGeometry(0.047, 0.047, 0.08, 10), tapeMat);
+        const ankle = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.09, 10), tapeMat);
         ankle.position.y = -0.36;
         knee.add(ankle);
 
-        const foot = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.055, 0.2), skinMat);
-        foot.position.set(0, -0.41, 0.05);
+        const foot = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.055, 0.21), plainSkinMat);
+        foot.position.set(0, -0.41, 0.055);
         foot.castShadow = true;
         knee.add(foot);
 
@@ -1974,6 +2194,61 @@
       };
     }
 
+    function setArenaFighters(redFighter, blueFighter) {
+      if (redFighter) {
+        const rImg = document.getElementById('arenaHudRedImg');
+        const rTit = document.getElementById('arenaHudRedTitle');
+        const rMet = document.getElementById('arenaHudRedMeta');
+        if (rImg) rImg.src = PHOTO_MAP[redFighter.name] || '';
+        if (rTit) rTit.textContent = `${redFighter.name} (${redFighter.heightCm || 174}cm)`;
+        if (rMet) rMet.textContent = `${redFighter.style} • ${redFighter.country}`;
+      }
+      if (blueFighter) {
+        const bImg = document.getElementById('arenaHudBlueImg');
+        const bTit = document.getElementById('arenaHudBlueTitle');
+        const bMet = document.getElementById('arenaHudBlueMeta');
+        if (bImg) bImg.src = PHOTO_MAP[blueFighter.name] || '';
+        if (bTit) bTit.textContent = `${blueFighter.name} (${blueFighter.heightCm || 174}cm)`;
+        if (bMet) bMet.textContent = `${blueFighter.style} • ${blueFighter.country}`;
+      }
+
+      if (!threeArena.ready || !threeArena.scene) return;
+      if (redFighter && threeArena.redFighterId !== redFighter.id) {
+        if (threeArena.redRig) threeArena.scene.remove(threeArena.redRig.root);
+        threeArena.redRig = buildFighterRig(redFighter, true);
+        threeArena.redRig.root.position.set(threeArena.rState.x, 0, threeArena.rState.z);
+        threeArena.redRig.root.rotation.y = Math.PI / 2;
+        threeArena.scene.add(threeArena.redRig.root);
+        threeArena.redFighterId = redFighter.id;
+      }
+      if (blueFighter && threeArena.blueFighterId !== blueFighter.id) {
+        if (threeArena.blueRig) threeArena.scene.remove(threeArena.blueRig.root);
+        threeArena.blueRig = buildFighterRig(blueFighter, false);
+        threeArena.blueRig.root.position.set(threeArena.bState.x, 0, threeArena.bState.z);
+        threeArena.blueRig.root.rotation.y = -Math.PI / 2;
+        threeArena.scene.add(threeArena.blueRig.root);
+        threeArena.blueFighterId = blueFighter.id;
+      }
+    }
+
+    function spawnImpactParticles(wx, wy, colorHex) {
+      if (!threeArena.ready || !threeArena.scene) return;
+      const geo = new THREE.SphereGeometry(0.025, 5, 5);
+      const mat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.95 });
+      for (let i = 0; i < 12; i++) {
+        const mesh = new THREE.Mesh(geo, mat.clone());
+        mesh.position.set(wx, wy, (Math.random() - 0.5) * 0.2);
+        threeArena.scene.add(mesh);
+        threeArena.particles.push({
+          mesh,
+          vx: (Math.random() - 0.5) * 3.8,
+          vy: 1.2 + Math.random() * 2.4,
+          vz: (Math.random() - 0.5) * 3.2,
+          life: 0.42
+        });
+      }
+    }
+
     function initThreeArena() {
       const cvs = document.getElementById('ringCanvas');
       if (!cvs) return;
@@ -1984,14 +2259,14 @@
       try {
         const scene = new THREE.Scene();
         scene.background = new THREE.Color(0x050914);
-        scene.fog = new THREE.FogExp2(0x050914, 0.045);
+        scene.fog = new THREE.FogExp2(0x050914, 0.042);
 
         const vp = document.getElementById('ringViewport');
         const w = (vp && vp.clientWidth > 100) ? vp.clientWidth : 760;
         const h = (vp && vp.clientHeight > 100) ? vp.clientHeight : 380;
 
         const camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 60);
-        camera.position.set(0, 3.3, 7.6);
+        camera.position.set(0, 3.1, 7.2);
         camera.lookAt(0, 1.05, 0);
 
         const renderer = new THREE.WebGLRenderer({ canvas: cvs, antialias: true, powerPreference: 'high-performance' });
@@ -2000,22 +2275,21 @@
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-        // Arena Lighting
-        const hemi = new THREE.HemisphereLight(0x93c5fd, 0x0f172a, 0.65);
+        const hemi = new THREE.HemisphereLight(0x93c5fd, 0x0f172a, 0.72);
         scene.add(hemi);
 
-        const mainSpot = new THREE.SpotLight(0xfffbeb, 1.5, 24, Math.PI / 4, 0.45, 1.2);
+        const mainSpot = new THREE.SpotLight(0xfffbeb, 1.55, 24, Math.PI / 4, 0.45, 1.2);
         mainSpot.position.set(0, 8.5, 2.2);
         mainSpot.castShadow = true;
         mainSpot.shadow.mapSize.width = 1024;
         mainSpot.shadow.mapSize.height = 1024;
         scene.add(mainSpot);
 
-        const redRim = new THREE.PointLight(0xef4444, 0.8, 12);
+        const redRim = new THREE.PointLight(0xef4444, 0.85, 12);
         redRim.position.set(-4.5, 3.2, -2.5);
         scene.add(redRim);
 
-        const blueRim = new THREE.PointLight(0x38bdf8, 0.8, 12);
+        const blueRim = new THREE.PointLight(0x38bdf8, 0.85, 12);
         blueRim.position.set(4.5, 3.2, -2.5);
         scene.add(blueRim);
 
@@ -2033,18 +2307,28 @@
         ringBase.receiveShadow = true;
         scene.add(ringBase);
 
-        // Gold apron trim
         const trim = new THREE.Mesh(new THREE.BoxGeometry(8.86, 0.06, 7.06), new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.4, metalness: 0.4 }));
         trim.position.y = -0.02;
         scene.add(trim);
 
-        // Arena Floor
         const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ color: 0x04070f, roughness: 0.95 }));
         floor.rotation.x = -Math.PI / 2;
         floor.position.y = -0.46;
         scene.add(floor);
 
-        // 4 Corner Posts
+        // Arena Crowd Silhouette Dots in background
+        for (let i = 0; i < 48; i++) {
+          const cx = -11 + (i % 16) * 1.45 + (Math.random() - 0.5) * 0.3;
+          const cz = -6.2 - Math.floor(i / 16) * 1.3;
+          const cy = 0.25 + Math.floor(i / 16) * 0.45;
+          const fan = new THREE.Mesh(
+            new THREE.SphereGeometry(0.18, 6, 6),
+            new THREE.MeshBasicMaterial({ color: i % 7 === 0 ? 0xf59e0b : 0x1e293b })
+          );
+          fan.position.set(cx, cy, cz);
+          scene.add(fan);
+        }
+
         const postCoords = [
           [-4.2, -3.3, 0xef4444],
           [-4.2,  3.3, 0xef4444],
@@ -2061,9 +2345,7 @@
           scene.add(post);
         });
 
-        // 3 Tiers of Ropes
-        const ropeHeights = [0.55, 1.0, 1.45];
-        ropeHeights.forEach((ry, idx) => {
+        [0.55, 1.0, 1.45].forEach((ry, idx) => {
           const rCol = idx === 1 ? 0xf59e0b : 0xcbd5e1;
           const backMat = new THREE.MeshStandardMaterial({ color: rCol, roughness: 0.5 });
           const frontMat = new THREE.MeshStandardMaterial({ color: rCol, roughness: 0.5, transparent: true, opacity: 0.32 });
@@ -2082,7 +2364,6 @@
           });
         });
 
-        // Impact Shockwave Ring
         const shockRing = new THREE.Mesh(
           new THREE.RingGeometry(0.1, 0.32, 24),
           new THREE.MeshBasicMaterial({ color: 0xfbbf24, side: THREE.DoubleSide, transparent: true, opacity: 0 })
@@ -2090,14 +2371,16 @@
         shockRing.position.set(0, 1.3, 0);
         scene.add(shockRing);
 
-        // Build Red & Blue 3D Human Fighters
-        const redRig = buildFighterRig(0xef4444, 0xe0ac69, 0x1e293b, 0x991b1b);
-        redRig.root.position.set(-1.35, 0, 0.12);
+        const defaultRed = (state && state.fighters && state.fighters[0]) || { id: 'putra', name: 'Putra Abdullah', heightCm: 179, country: 'Malaysia', style: 'Muay Femur' };
+        const defaultBlue = (state && state.fighters && state.fighters[4]) || { id: 'parra', name: 'Rémi Parra', heightCm: 175, country: 'France', style: 'Pressure Fighter' };
+
+        const redRig = buildFighterRig(defaultRed, true);
+        redRig.root.position.set(-1.35, 0, 0.14);
         redRig.root.rotation.y = Math.PI / 2;
         scene.add(redRig.root);
 
-        const blueRig = buildFighterRig(0x38bdf8, 0xd49b6a, 0x0f172a, 0x075985);
-        blueRig.root.position.set(1.35, 0, -0.12);
+        const blueRig = buildFighterRig(defaultBlue, false);
+        blueRig.root.position.set(1.35, 0, -0.14);
         blueRig.root.rotation.y = -Math.PI / 2;
         scene.add(blueRig.root);
 
@@ -2106,11 +2389,14 @@
         threeArena.renderer = renderer;
         threeArena.redRig = redRig;
         threeArena.blueRig = blueRig;
+        threeArena.redFighterId = defaultRed.id;
+        threeArena.blueFighterId = defaultBlue.id;
         threeArena.flashLight = flashLight;
         threeArena.shockRing = shockRing;
         threeArena.ready = true;
         threeArena.lastTs = performance.now();
 
+        setArenaFighters(defaultRed, defaultBlue);
         requestAnimationFrame(animateThreeArena);
       } catch (err) {
         threeArena.fallback2d = true;
@@ -2130,22 +2416,35 @@
 
     function lerp(a, b, t) { return a + (b - a) * Math.min(1, t); }
 
+    function snapCurve(p) {
+      // Explosive fast launch (0 -> 0.34), realistic recoil recovery (0.34 -> 1.0)
+      if (p < 0.34) return 1 - Math.pow(1 - (p / 0.34), 3);
+      return Math.pow(1 - ((p - 0.34) / 0.66), 1.6);
+    }
+
     function applyFighterPose(rig, fState, facingSign, nowSec, dt) {
+      if (!rig) return;
       const baseYaw = facingSign > 0 ? Math.PI / 2 : -Math.PI / 2;
+      const phase = nowSec * 5.8 + (facingSign > 0 ? 0 : 1.9);
 
-      let posY = 0;
-      let yaw = baseYaw;
+      // Continuous organic footwork & head slip
+      const circleZ = Math.sin(nowSec * 1.15 + (facingSign > 0 ? 0 : Math.PI)) * 0.24;
+      const bounce = Math.sin(phase);
+      let posY = Math.abs(bounce) * 0.04;
+      let yaw = baseYaw + Math.sin(nowSec * 1.8) * 0.06;
       let rollZ = 0;
-      let spineX = 0.08, spineY = 0;
-      let headX = 0, headY = 0;
+      let spineX = 0.12 + bounce * 0.035;
+      let spineY = Math.sin(nowSec * 2.4 + (facingSign > 0 ? 0 : 1.2)) * 0.08;
+      let headX = 0.04;
+      let headY = -spineY * 0.5;
 
-      // Muay Thai high guard defaults
-      let lShX = -1.25, lShY = 0.15, lShZ = -0.22, lElX = -1.65;
-      let rShX = -1.15, rShY = -0.18, rShZ = 0.22, rElX = -1.75;
+      // Active Muay Thai rhythm guard
+      let lShX = -1.28 + Math.sin(phase) * 0.06, lShY = 0.18, lShZ = -0.24, lElX = -1.68;
+      let rShX = -1.18 - Math.sin(phase) * 0.06, rShY = -0.20, rShZ = 0.24, rElX = -1.78;
 
-      // Fighting stance legs
-      let lHipX = -0.22, lHipZ = -0.08, lKneeX = 0.35;
-      let rHipX = 0.18, rHipZ = 0.08, rKneeX = 0.25;
+      // Dynamic knees/stance weight shift
+      let lHipX = -0.24 + bounce * 0.04, lHipZ = -0.09, lKneeX = 0.38;
+      let rHipX = 0.20 - bounce * 0.04, rHipZ = 0.09, rKneeX = 0.28;
 
       if (fState.kd) {
         posY = 0.22;
@@ -2155,79 +2454,82 @@
         lHipX = -0.35; lKneeX = 0.7;
         rHipX = 0.15; rKneeX = 0.4;
       } else {
-        const bounce = Math.sin(nowSec * 6.5 + (facingSign > 0 ? 0 : 1.7));
-        posY = Math.abs(bounce) * 0.035;
-        spineX = 0.1 + bounce * 0.03;
+        if (fState.blockT > 0) {
+          lShX = -1.65; lShZ = -0.08; lElX = -2.1;
+          rShX = -1.65; rShZ = 0.08; rElX = -2.1;
+          spineX = 0.22; headX = 0.25;
+        }
 
         if (fState.act !== 'idle' && fState.actT > 0) {
           const p = 1 - (fState.actT / fState.dur);
-          const snap = Math.sin(p * Math.PI);
+          const snap = snapCurve(p);
 
           if (fState.act === 'jab') {
-            spineY = -0.28 * snap;
-            lShX = lerp(-1.25, -1.62, snap);
-            lElX = lerp(-1.65, -0.08, snap);
-            rShX = -1.35; rElX = -1.95;
+            spineY = -0.32 * snap;
+            lShX = lerp(-1.28, -1.65, snap);
+            lElX = lerp(-1.68, -0.05, snap);
+            rShX = -1.45; rElX = -2.05;
           } else if (fState.act === 'cross') {
-            spineY = 0.48 * snap;
-            spineX = 0.22 * snap;
-            rShX = lerp(-1.15, -1.65, snap);
-            rElX = lerp(-1.75, -0.05, snap);
-            lShX = -1.35; lElX = -1.95;
+            spineY = 0.54 * snap;
+            spineX = 0.25 * snap;
+            rShX = lerp(-1.18, -1.68, snap);
+            rElX = lerp(-1.78, -0.04, snap);
+            lShX = -1.45; lElX = -2.05;
           } else if (fState.act === 'hook') {
-            spineY = -0.52 * snap;
-            lShX = -1.45;
-            lShY = lerp(0.15, -0.85, snap);
-            lShZ = lerp(-0.22, -0.95, snap);
-            lElX = -1.45;
+            spineY = -0.58 * snap;
+            lShX = -1.48;
+            lShY = lerp(0.18, -0.92, snap);
+            lShZ = lerp(-0.24, -1.02, snap);
+            lElX = -1.42;
           } else if (fState.act === 'lowKick') {
-            spineX = -0.15 * snap;
-            spineY = -0.55 * snap;
-            rHipX = lerp(0.18, -1.15, snap);
-            rHipZ = lerp(0.08, 0.88, snap);
-            rKneeX = lerp(0.25, 0.18, snap);
-            rShX = -0.3 * snap;
-          } else if (fState.act === 'highKick') {
-            spineX = -0.34 * snap;
-            spineY = -0.62 * snap;
-            rHipX = lerp(0.18, -1.95, snap);
-            rHipZ = lerp(0.08, 0.95, snap);
-            rKneeX = lerp(0.25, 0.08, snap);
-            lShX = -1.4; rShX = -0.2;
-          } else if (fState.act === 'knee') {
-            posY = 0.14 * snap;
             spineX = -0.18 * snap;
-            rHipX = lerp(0.18, -1.65, snap);
-            rKneeX = lerp(0.25, 1.85, snap);
-            lShX = -1.6; rShX = -1.6; lElX = -1.3; rElX = -1.3;
+            spineY = -0.60 * snap;
+            rHipX = lerp(0.20, -1.18, snap);
+            rHipZ = lerp(0.09, 0.92, snap);
+            rKneeX = lerp(0.28, 0.16, snap);
+            rShX = -0.25 * snap;
+          } else if (fState.act === 'highKick') {
+            spineX = -0.38 * snap;
+            spineY = -0.68 * snap;
+            rHipX = lerp(0.20, -2.02, snap);
+            rHipZ = lerp(0.09, 0.98, snap);
+            rKneeX = lerp(0.28, 0.06, snap);
+            lShX = -1.45; rShX = -0.15;
+          } else if (fState.act === 'knee') {
+            posY = 0.16 * snap;
+            spineX = -0.20 * snap;
+            rHipX = lerp(0.20, -1.72, snap);
+            rKneeX = lerp(0.28, 1.92, snap);
+            lShX = -1.65; rShX = -1.65; lElX = -1.35; rElX = -1.35;
           } else if (fState.act === 'spinElbow') {
             yaw = baseYaw + facingSign * (p * Math.PI * 2);
-            spineX = 0.28 * snap;
-            rShX = -1.55;
-            rShZ = 1.15 * snap;
-            rElX = -2.25;
+            spineX = 0.30 * snap;
+            rShX = -1.58;
+            rShZ = 1.20 * snap;
+            rElX = -2.28;
             lHipX = -0.35; rHipX = 0.25;
           } else if (fState.act === 'flyElbow') {
-            posY = 0.92 * snap;
-            spineX = 0.42 * snap;
-            rShX = lerp(-1.15, -2.15, snap);
-            rElX = -2.2;
-            lHipX = -1.15 * snap; lKneeX = 1.45 * snap;
+            posY = 0.95 * snap;
+            spineX = 0.45 * snap;
+            rShX = lerp(-1.18, -2.18, snap);
+            rElX = -2.22;
+            lHipX = -1.20 * snap; lKneeX = 1.50 * snap;
             rHipX = 0.45 * snap; rKneeX = 0.65 * snap;
           }
         }
 
         if (fState.hitT > 0) {
-          const hs = Math.sin((fState.hitT / 0.28) * Math.PI);
-          headX = -0.45 * hs;
-          spineX = -0.25 * hs;
+          const hs = Math.sin((fState.hitT / 0.30) * Math.PI);
+          headX = -0.52 * hs;
+          headY = (facingSign > 0 ? -0.22 : 0.22) * hs;
+          spineX = -0.28 * hs;
         }
       }
 
-      const k = Math.min(1, dt * 16);
+      const k = Math.min(1, dt * 18);
       rig.root.position.x = lerp(rig.root.position.x, fState.x, k);
-      rig.root.position.z = lerp(rig.root.position.z, fState.z, k);
-      rig.root.position.y = lerp(rig.root.position.y, posY, Math.min(1, dt * 20));
+      rig.root.position.z = lerp(rig.root.position.z, fState.z + circleZ, k * 0.5);
+      rig.root.position.y = lerp(rig.root.position.y, posY, Math.min(1, dt * 22));
       rig.root.rotation.y = fState.act === 'spinElbow' && fState.actT > 0 ? yaw : lerp(rig.root.rotation.y, yaw, k);
       rig.root.rotation.z = lerp(rig.root.rotation.z, rollZ, k);
       rig.shadow.position.y = Math.max(0.02, 0.02 - rig.root.position.y);
@@ -2250,44 +2552,68 @@
 
     function animateThreeArena(ts) {
       if (!threeArena.ready) return;
-      const dt = Math.min(0.05, Math.max(0.008, (ts - threeArena.lastTs) / 1000));
+      const rawDt = Math.min(0.05, Math.max(0.008, (ts - threeArena.lastTs) / 1000));
       threeArena.lastTs = ts;
       const nowSec = ts / 1000;
+
+      // Micro hit-stop freeze on big KO/elbow impacts
+      const dt = threeArena.hitStopT > 0 ? (threeArena.hitStopT = Math.max(0, threeArena.hitStopT - rawDt), rawDt * 0.15) : rawDt;
 
       [threeArena.rState, threeArena.bState].forEach(st => {
         if (st.actT > 0) st.actT = Math.max(0, st.actT - dt);
         if (st.actT === 0 && st.act !== 'idle') st.act = 'idle';
         if (st.hitT > 0) st.hitT = Math.max(0, st.hitT - dt);
+        if (st.blockT > 0) st.blockT = Math.max(0, st.blockT - dt);
       });
 
       applyFighterPose(threeArena.redRig, threeArena.rState, 1, nowSec, dt);
       applyFighterPose(threeArena.blueRig, threeArena.bState, -1, nowSec, dt);
 
+      // Update 3D Sweat / Spark Particles
+      for (let i = threeArena.particles.length - 1; i >= 0; i--) {
+        const pt = threeArena.particles[i];
+        pt.life -= rawDt;
+        if (pt.life <= 0) {
+          threeArena.scene.remove(pt.mesh);
+          threeArena.particles.splice(i, 1);
+          continue;
+        }
+        pt.vy -= 9.5 * rawDt;
+        pt.mesh.position.x += pt.vx * rawDt;
+        pt.mesh.position.y += pt.vy * rawDt;
+        pt.mesh.position.z += pt.vz * rawDt;
+        pt.mesh.material.opacity = Math.max(0, pt.life / 0.42);
+      }
+
       if (threeArena.shockAge < 0.35) {
-        threeArena.shockAge += dt;
+        threeArena.shockAge += rawDt;
         const t = threeArena.shockAge / 0.35;
-        threeArena.shockRing.scale.setScalar(1 + t * 2.8);
+        threeArena.shockRing.scale.setScalar(1 + t * 3.0);
         threeArena.shockRing.material.opacity = (1 - t) * 0.85;
-        threeArena.flashLight.intensity = (1 - t) * 2.6;
+        threeArena.flashLight.intensity = (1 - t) * 2.8;
       } else {
         threeArena.shockRing.material.opacity = 0;
         threeArena.flashLight.intensity = 0;
       }
 
+      if (threeArena.camShake > 0) threeArena.camShake = Math.max(0, threeArena.camShake - rawDt * 2.4);
+      const sx = (Math.random() - 0.5) * threeArena.camShake * 0.25;
+      const sy = (Math.random() - 0.5) * threeArena.camShake * 0.22;
+
       const zInv = 1 / (threeArena.zoom || 1);
       const px = threeArena.panX || 0;
-      let targetCam = { x: px, y: 3.15 * zInv, z: 7.4 * zInv, lx: px, ly: 1.05, lz: 0 };
+      let targetCam = { x: px, y: 2.85 * zInv, z: 6.9 * zInv, lx: px, ly: 1.05, lz: 0 };
       if (threeArena.camMode === 'ringside') {
-        targetCam = { x: px + Math.sin(nowSec * 0.35) * 0.35, y: 1.55 * zInv, z: 5.1 * zInv, lx: px, ly: 1.1, lz: 0 };
+        targetCam = { x: px + Math.sin(nowSec * 0.35) * 0.35, y: 1.48 * zInv, z: 4.8 * zInv, lx: px, ly: 1.1, lz: 0 };
       } else if (threeArena.camMode === 'action') {
-        targetCam = { x: px + Math.sin(nowSec * 0.6) * 1.4, y: 2.35 * zInv, z: 4.9 * zInv, lx: px, ly: 1.15, lz: 0 };
+        targetCam = { x: px + Math.sin(nowSec * 0.65) * 1.45, y: 2.25 * zInv, z: 4.65 * zInv, lx: px, ly: 1.15, lz: 0 };
       } else if (threeArena.camMode === 'overhead') {
-        targetCam = { x: px, y: 7.8 * zInv, z: 2.2 * zInv, lx: px, ly: 0.4, lz: 0 };
+        targetCam = { x: px, y: 7.6 * zInv, z: 2.1 * zInv, lx: px, ly: 0.4, lz: 0 };
       }
 
-      threeArena.camera.position.x = lerp(threeArena.camera.position.x, targetCam.x, dt * 5);
-      threeArena.camera.position.y = lerp(threeArena.camera.position.y, targetCam.y, dt * 5);
-      threeArena.camera.position.z = lerp(threeArena.camera.position.z, targetCam.z, dt * 5);
+      threeArena.camera.position.x = lerp(threeArena.camera.position.x, targetCam.x, rawDt * 5.5) + sx;
+      threeArena.camera.position.y = lerp(threeArena.camera.position.y, targetCam.y, rawDt * 5.5) + sy;
+      threeArena.camera.position.z = lerp(threeArena.camera.position.z, targetCam.z, rawDt * 5.5);
       threeArena.camera.lookAt(targetCam.lx, targetCam.ly, targetCam.lz);
 
       threeArena.renderer.render(threeArena.scene, threeArena.camera);
@@ -2296,6 +2622,8 @@
 
     function draw3DRing(anim = {}) {
       if (!threeArena.ready && !threeArena.fallback2d) initThreeArena();
+
+      if (anim.red || anim.blue) setArenaFighters(anim.red, anim.blue);
 
       const rAct = anim.rAct || 'idle';
       const bAct = anim.bAct || 'idle';
@@ -2310,21 +2638,34 @@
         threeArena.rState.act = rAct;
         threeArena.rState.dur = (rAct === 'spinElbow' || rAct === 'flyElbow') ? 0.56 : 0.40;
         threeArena.rState.actT = threeArena.rState.dur;
-        threeArena.bState.hitT = 0.28;
+        threeArena.bState.hitT = 0.30;
       }
       if (bAct !== 'idle') {
         threeArena.bState.act = bAct;
         threeArena.bState.dur = (bAct === 'spinElbow' || bAct === 'flyElbow') ? 0.56 : 0.40;
         threeArena.bState.actT = threeArena.bState.dur;
-        threeArena.rState.hitT = 0.28;
+        threeArena.rState.hitT = 0.30;
+      }
+      if (rAct === 'idle' && bAct === 'idle' && (anim.rX > -0.7 || anim.bX < 0.7)) {
+        threeArena.rState.blockT = 0.25;
+        threeArena.bState.blockT = 0.25;
       }
 
       if (anim.flash && threeArena.ready) {
-        threeArena.flashLight.position.set(anim.flash.wx || 0, 1.45, 0.4);
-        threeArena.flashLight.color.setHex(anim.flash.color && anim.flash.color.includes('56,189,248') ? 0x38bdf8 : 0xfbbf24);
-        threeArena.shockRing.position.set(anim.flash.wx || 0, 1.35, 0.15);
-        threeArena.shockRing.material.color.setHex(anim.flash.color && anim.flash.color.includes('56,189,248') ? 0x38bdf8 : 0xfbbf24);
+        const fx = anim.flash.wx || 0;
+        const fCol = anim.flash.color && anim.flash.color.includes('56,189,248') ? 0x38bdf8 : 0xfbbf24;
+        threeArena.flashLight.position.set(fx, 1.45, 0.4);
+        threeArena.flashLight.color.setHex(fCol);
+        threeArena.shockRing.position.set(fx, 1.35, 0.15);
+        threeArena.shockRing.material.color.setHex(fCol);
         threeArena.shockAge = 0;
+        spawnImpactParticles(fx, 1.38, fCol);
+
+        const isHeavy = (rAct === 'spinElbow' || rAct === 'flyElbow' || rAct === 'highKick' || bAct === 'spinElbow' || bAct === 'flyElbow' || anim.rKd || anim.bKd);
+        if (isHeavy) {
+          threeArena.camShake = (anim.rKd || anim.bKd) ? 0.95 : 0.52;
+          threeArena.hitStopT = (anim.rKd || anim.bKd) ? 0.11 : 0.05;
+        }
       }
 
       if (threeArena.ready) return;
@@ -2364,6 +2705,7 @@
         const r = state.fighters.find(x => x.id === document.getElementById('arenaRedSelect').value);
         const b = state.fighters.find(x => x.id === document.getElementById('arenaBlueSelect').value);
         titleEl.textContent = r && b ? `${r.name} vs ${b.name}` : 'Select Sparring Partners';
+        if (r && b) setArenaFighters(r, b);
         subEl.textContent = '3D Exhibition Sparring — does not affect official records or rankings.';
         return;
       }
@@ -2393,6 +2735,7 @@
       subEl.textContent = `${state.currentCard.eventName} • Synchronized Official 3D Matchday`;
       document.getElementById('hudRedName').textContent = `${r.name} (RED)`;
       document.getElementById('hudBlueName').textContent = `${b.name} (BLUE)`;
+      if (r && b) setArenaFighters(r, b);
     }
 
     function populateSparringSelects() {
@@ -2487,7 +2830,7 @@
 
       updateLimbHud(rState, bState);
       renderScorecardTable([]);
-      draw3DRing();
+      draw3DRing({ red, blue });
       window.addEventListener('resize', resizeThreeArena);
       document.querySelectorAll('.cam-btn').forEach(btn => btn.addEventListener('click', () => {
         threeArena.camMode = btn.dataset.cam;
@@ -2555,11 +2898,11 @@
         } else {
           const rollH = Math.random();
           let mult = 1.15;
-          if (rollH < 0.12 && red.tech.elbow >= 74) {
+          if (rollH < 0.12 && ((red.tech.knee + red.tech.clinch) / 2 >= 72)) {
             rAct = 'spinElbow'; mult = 1.48; zoom = 1.16;
             strikeCallout = `⚡ ${red.name.split(' ')[0].toUpperCase()} • SPINNING ELBOW!`;
             if (!instant) addPlayLog(`R${liveSim.round}: ⚡ ${red.name} unleashes a 360° SPINNING BACK ELBOW!`, 'text-amber-400 font-bold');
-          } else if (rollH < 0.21 && red.tech.elbow >= 78) {
+          } else if (rollH < 0.21 && ((red.tech.knee + red.phys.speed) / 2 >= 76)) {
             rAct = 'flyElbow'; mult = 1.55; zoom = 1.18;
             strikeCallout = `🦅 ${red.name.split(' ')[0].toUpperCase()} • FLYING ELBOW!`;
             if (!instant) addPlayLog(`R${liveSim.round}: 🦅 ${red.name} launches into the air with a FLYING ELBOW!`, 'text-amber-300 font-bold');
@@ -2609,8 +2952,8 @@
           bAct = Math.random() < 0.45 ? 'knee' : 'hook';
         } else {
           const rB = Math.random();
-          if (rB < 0.11 && blue.tech.elbow >= 75) { bAct = 'spinElbow'; if (!instant) addPlayLog(`R${liveSim.round}: ⚡ ${blue.name} counters with a SPINNING ELBOW!`, 'text-sky-300 font-bold'); }
-          else if (rB < 0.18 && blue.tech.elbow >= 80) { bAct = 'flyElbow'; if (!instant) addPlayLog(`R${liveSim.round}: 🦅 ${blue.name} leaps in with a FLYING ELBOW!`, 'text-sky-300 font-bold'); }
+          if (rB < 0.11 && ((blue.tech.knee + blue.tech.clinch) / 2 >= 73)) { bAct = 'spinElbow'; if (!instant) addPlayLog(`R${liveSim.round}: ⚡ ${blue.name} counters with a SPINNING ELBOW!`, 'text-sky-300 font-bold'); }
+          else if (rB < 0.18 && ((blue.tech.knee + blue.phys.speed) / 2 >= 78)) { bAct = 'flyElbow'; if (!instant) addPlayLog(`R${liveSim.round}: 🦅 ${blue.name} leaps in with a FLYING ELBOW!`, 'text-sky-300 font-bold'); }
           else if (rB < 0.38) bAct = 'highKick';
           else if (rB < 0.65) bAct = 'cross';
           else bAct = 'jab';
